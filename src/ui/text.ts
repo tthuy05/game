@@ -25,6 +25,12 @@ reeling|Đang thu dây…|Reeling…
 release|Thả cá|Release
 keep|Giữ cá|Keep
 cancel|Hủy|Cancel
+sow|Gieo hạt|Sow seeds
+water|Tưới cây|Water
+growing|Đang lớn|Growing
+harvest|Thu hoạch|Harvest
+garden|Khu vườn|Garden
+wet|Đất còn ẩm|Still damp
 start|Bắt đầu|New game
 resume|Tiếp tục|Resume
 continue|Chơi tiếp|Continue

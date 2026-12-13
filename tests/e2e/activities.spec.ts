@@ -19,3 +19,27 @@ test('cast, reel and keep a fish', async ({ page }) => {
   await act(page, 'cat:fish').click()
   await expect(page.locator('.list')).toContainText('× 1')
 })
+
+async function pose(page: Page, v: number[]) {
+  await page.evaluate((detail) => window.dispatchEvent(new CustomEvent('dev-pose', { detail })), v)
+  await page.waitForTimeout(330)
+}
+test('plant, water, sleep and harvest', async ({ page }) => {
+  await walk(page, '8,0.9,3.14,-0.59')
+  const use = act(page, 'use')
+  await expect(use).toContainText('Gieo hạt')
+  await use.click()
+  await act(page, 'sow:daisy').click()
+  await expect(use).toContainText('Tưới')
+  await page.waitForTimeout(330)
+  await use.click()
+  await expect(page.locator('output')).toContainText('Đang lớn')
+  await pose(page, [-1.28, -5.09, -1.8, -0.4])
+  await expect(use).toContainText('Ngủ')
+  await use.click()
+  await act(page, 'sleep').click()
+  await pose(page, [8, 0.9, 3.14, -0.59])
+  await expect(use).toContainText('Thu hoạch')
+  await use.click()
+  await expect(use).toContainText('Gieo')
+})

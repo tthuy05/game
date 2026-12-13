@@ -1,3 +1,4 @@
+import { Garden } from './garden'
 import { Life } from './life'
 import { Vector3 } from 'three'
 import { Materials } from './models'
@@ -18,6 +19,7 @@ export class View {
   sky
   forest
   life
+  garden
   seatEase = 0
   t = 0
   private target = new Vector3()
@@ -31,6 +33,7 @@ export class View {
     this.forest = new Forest(scene, this.m, this.world, seed)
     this.house = buildCabin(scene, this.m, this.world)
     this.room = furniture(scene, this.m, this.world)
+    this.garden = new Garden(scene, this.m)
     this.life = new Life(scene, this.m)
     this.forest.quality(0.72)
     engine.renderer.toneMappingExposure = 1.14
@@ -74,6 +77,7 @@ export class View {
       }
     }
     const p = camera.position
+    this.garden.update(s, this.t)
     this.life.update(s, this.t, p)
     this.forest.terrainMat.roughness = 0.97 - s.sky.wet * 0.52
     this.forest.terrainMat.color.setScalar(1 - s.sky.wet * 0.22)

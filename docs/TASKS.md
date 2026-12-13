@@ -9,8 +9,8 @@ All tasks have priority P0. Run npm run check and npm run test:e2e at each miles
 |M03|M02|DONE|cabin, interactions, bag|walk in, use door, lights, seats, collect wood|
 |M04|M02|DONE|clock, atmosphere, audio|sleep rollover and five weather transitions|
 |M05-F|M03 M04|DONE|fishing|two spots and five fish, cancel and single catch tests|
-|M05-G|M03 M04|IN_PROGRESS|garden|six crops from seed through watered growth to harvest|
-|M05-B|M03|TODO|brewing|three drinks, books, seating, fire and rollback tests|
+|M05-G|M03 M04|DONE|garden|six crops from seed through watered growth to harvest|
+|M05-B|M03|IN_PROGRESS|brewing|three drinks, books, seating, fire and rollback tests|
 |M06|M05|TODO|decor, pet, journal|slot transactions, pet states, discoveries, 10 rewards|
 |M07|M06|TODO|storage, album, quiet mode|schema, backup, reload, export and photo lifecycle|
 |M08|M07|TODO|UI, i18n|keyboard, bilingual controls, touch and resize tests|

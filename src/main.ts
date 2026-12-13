@@ -1,4 +1,6 @@
 import './style.css'
+import { water, sow, harvest } from './game/garden'
+import { plants } from './game/state'
 import { Fishing } from './game/fishing'
 import { Tackle } from './world/tackle'
 import { Sound } from './audio'
@@ -68,6 +70,14 @@ class Game {
       { signal: this.handlers.signal },
     )
     if (import.meta.env.DEV) {
+      window.addEventListener(
+        'dev-pose',
+        (event) => {
+          const [x, z, yaw, pitch] = (event as CustomEvent<number[]>).detail
+          this.input.place({ x, z, yaw, pitch })
+        },
+        { signal: this.handlers.signal },
+      )
       const q = new URLSearchParams(location.search)
       const id = q.get('sky') ?? ''
       if (Object.hasOwn(weather, id)) {
@@ -122,6 +132,17 @@ class Game {
       case 'seat':
         ui.className = 'playing'
         html = `<div class="bar">${b('stand')}</div>`
+        break
+      case 'garden':
+        html = this.panel(
+          'sow',
+          plants
+            .map(
+              (id) =>
+                `<div class="row">${b('sow:' + id, id, '', !this.s.bag['seed-' + id])} × ${this.s.bag['seed-' + id] ?? 0}</div>`,
+            )
+            .join(''),
+        )
         break
       case 'fish': {
         ui.className = 'playing'
@@ -247,6 +268,11 @@ class Game {
         }
         break
       default:
+        if (cmd.startsWith('sow:')) {
+          const p = this.s.garden.find((p) => p.id === this.target)
+          if (p && sow(this.s, p, cmd.slice(4))) this.note(this.t(p.seed))
+          this.show('play')
+        }
         if (cmd.startsWith('cat:')) {
           this.filter = cmd.slice(4)
           this.show('bag')
@@ -274,6 +300,18 @@ class Game {
       p = this.input.pose,
       t = this.t
     if (id) this.audio.effect(id)
+    const plot = this.s.garden.find((p) => p.id === id)
+    if (plot) {
+      if (!plot.seed) return this.show('garden')
+      const seed = plot.seed
+      if (harvest(this.s, plot)) this.note(t(seed) + ' +2')
+      else if (water(this.s, plot)) {
+        this.view.garden.pour(id, this.view.t)
+        this.audio.effect('water')
+        this.note(t('growing'))
+      } else this.note(t('wet'))
+      return
+    }
     if (id === 'dockFish' || id === 'bankFish') {
       this.fish.start(this.s, id === 'bankFish')
       this.audio.effect('cast')
@@ -332,22 +370,7 @@ class Game {
       this.target =
         nearest(
           this.input.pose,
-          spots.filter(
-            (a) =>
-              [
-                'door',
-                'porch',
-                'lamp',
-                'dockFish',
-                'bankFish',
-                'radio',
-                'bed',
-                'woodpile',
-                'curtain',
-                'fire',
-                'camp',
-              ].includes(a.id) || seats[a.id],
-          ),
+          spots.filter((a) => !['desk', 'bowl', 'shelf', 'kettle'].includes(a.id)),
           touch,
         )?.id ?? ''
       const id = this.target,
@@ -358,7 +381,18 @@ class Game {
           ? ' · ' + this.t(h[id] ? 'off' : 'on')
           : ''
       prompt.hidden = !id
-      const title = (touch ? '' : 'E   ') + this.t(act) + suffix
+      const plot = this.s.garden.find((p) => p.id === id)
+      const title =
+        (touch ? '' : 'E   ') +
+        (plot
+          ? !plot.seed
+            ? this.t('sow')
+            : this.t(plot.seed) +
+              ' · ' +
+              (plot.growth >= 1
+                ? this.t('harvest')
+                : this.t('water') + ' ' + Math.floor(plot.growth * 100) + '%')
+          : this.t(act) + suffix)
       if (prompt.textContent !== title) prompt.textContent = title
     }
     this.view.draw(dt, this.s, this.input, menu, this.seat)
