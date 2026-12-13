@@ -11,6 +11,7 @@ export type Mode =
   | 'decor'
   | 'fish'
   | 'brew'
+  | 'read'
   | 'garden'
   | 'seat'
   | 'sleep'

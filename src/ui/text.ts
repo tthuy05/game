@@ -31,6 +31,20 @@ growing|Đang lớn|Growing
 harvest|Thu hoạch|Harvest
 garden|Khu vườn|Garden
 wet|Đất còn ẩm|Still damp
+kettle|Pha đồ uống|Brew a drink
+tea|Trà bạc hà|Mint tea
+coffee|Cà phê|Coffee
+cocoa|Cacao nóng|Hot chocolate
+pour|Rót nước nóng|Pour hot water
+stir|Khuấy đều|Stir
+sip|Nhấp một ngụm|Take a sip
+shelf|Đọc sách|Read a book
+book1|Những vòng cây|Tree rings
+book2|Mặt hồ|The lake
+book3|Dấu chân|Footprints
+page1|Dưới lớp vỏ sẫm màu là từng vòng nắng cũ. Mùa hè năm ấy mưa nhiều, vòng gỗ rộng bằng đầu ngón tay.|Past the dark bark lie circles of old sunlight. That summer the rains came often, and the ring grew a finger wide.
+page2|Gió ngừng thổi. Mỗi chiếc lá rơi vẽ lên mặt nước một đường tròn, rồi trả lại bầu trời cho hồ.|The wind fell still. Each leaf drew a circle on the water, then gave the sky back to the lake.
+page3|Sáng nay có bốn dấu chân nhỏ trên bậc thềm. Đến trưa, chủ nhân của chúng đã ngủ say trên ghế của tôi.|Four small prints marked the step this morning. By noon their owner was sound asleep in my chair.
 start|Bắt đầu|New game
 resume|Tiếp tục|Resume
 continue|Chơi tiếp|Continue

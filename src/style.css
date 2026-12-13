@@ -450,3 +450,7 @@ progress {
   flex-wrap: wrap;
   justify-content: center;
 }
+
+canvas.effects {
+  filter: saturate(1.05) contrast(1.025);
+}

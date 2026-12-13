@@ -1,4 +1,6 @@
 import './style.css'
+import { Brew } from './game/brew'
+import { recipes, trade, type Drink } from './game/state'
 import { water, sow, harvest } from './game/garden'
 import { plants } from './game/state'
 import { Fishing } from './game/fishing'
@@ -28,6 +30,10 @@ function recovery() {
 const touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0
 class Game {
   fish = new Fishing()
+  brew = new Brew()
+  page = 1
+  simple = false
+  sip = 0
   tackle: Tackle
   autoFish = false
   s = newSave()
@@ -131,8 +137,38 @@ class Game {
         break
       case 'seat':
         ui.className = 'playing'
-        html = `<div class="bar">${b('stand')}</div>`
+        html = `<div class="bar">${categories.drinks
+          .filter((id) => this.s.bag[id])
+          .map((id) => b('sip:' + id, id))
+          .join('')}${b('stand')}</div>`
         break
+      case 'read':
+        html = this.panel(
+          'shelf',
+          [1, 2, 3].map((i) => b('read:' + i, 'book' + i, this.page === i ? 'chosen' : '')).join('') +
+            '<p>' +
+            t('page' + this.page) +
+            '</p>',
+        )
+        break
+      case 'brew': {
+        const a = this.brew
+        if (!a.id)
+          html = this.panel(
+            'kettle',
+            Object.entries(recipes)
+              .map(
+                ([id, ingredient]) =>
+                  `<div class="row">${b('make:' + id, id, '', !this.s.bag[ingredient])}<small>${t(ingredient)} × ${this.s.bag[ingredient] ?? 0}</small></div>`,
+              )
+              .join(''),
+          )
+        else {
+          ui.className = 'playing'
+          html = `<div class="activity">${t(a.id)}${b('next', a.step === 1 ? 'pour' : 'stir', 'primary')}${b('back', 'cancel')}</div>`
+        }
+        break
+      }
       case 'garden':
         html = this.panel(
           'sow',
@@ -240,6 +276,17 @@ class Game {
         this.input.place(spawn())
         this.show('play')
         break
+      case 'next': {
+        const id = this.brew.id
+        if (!id) break
+        this.audio.effect(this.brew.step === 1 ? 'pour' : 'cup')
+        if (this.brew.next(this.s)) {
+          this.view.life.steam = this.view.t + 21
+          this.note(this.t(id) + ' +1')
+          this.show('play')
+        } else this.show('brew')
+        break
+      }
       case 'reel':
         this.fish.reel()
         this.show('fish')
@@ -249,6 +296,7 @@ class Game {
         this.show('play')
         break
       case 'back':
+        if (this.mode === 'brew') this.brew.cancel()
         if (this.mode === 'fish') this.fish.cancel()
         if (this.mode === 'menu') return
         if (this.mode === 'seat') return this.action('stand')
@@ -268,6 +316,17 @@ class Game {
         }
         break
       default:
+        if (cmd.startsWith('sip:') && this.mode === 'seat' && trade(this.s, { [cmd.slice(4)]: -1 })) {
+          this.sip = 1
+          this.audio.effect('sip')
+          this.note(this.t('sip'))
+          this.show('seat')
+        }
+        if (cmd.startsWith('make:') && this.brew.choose(this.s, cmd.slice(5) as Drink)) this.show('brew')
+        if (cmd.startsWith('read:')) {
+          this.page = Number(cmd.slice(5))
+          this.show('read')
+        }
         if (cmd.startsWith('sow:')) {
           const p = this.s.garden.find((p) => p.id === this.target)
           if (p && sow(this.s, p, cmd.slice(4))) this.note(this.t(p.seed))
@@ -318,6 +377,8 @@ class Game {
       this.show('fish')
       return
     }
+    if (id === 'kettle') return this.show('brew')
+    if (id === 'shelf') return this.show('read')
     if (id === 'bed') return this.show('sleep')
     if (id === 'radio') {
       h.radio = (h.radio + 1) % 3
@@ -342,6 +403,10 @@ class Game {
     }
   }
   step(dt: number) {
+    if (this.mode === 'brew' && this.brew.id && document.hasFocus()) {
+      this.brew.elapsed += dt
+      if (this.simple && this.brew.elapsed > 1.2) this.action('next')
+    }
     if (this.mode === 'fish' && document.hasFocus()) {
       const prev = this.fish.phase
       this.fish.step(this.s, dt, this.autoFish)
@@ -361,7 +426,7 @@ class Game {
     }
     if (performance.now() > this.toastUntil) toast.classList.remove('show')
     const menu = ['menu', 'new', 'dialog'].includes(this.mode)
-    this.view.engine.cap = menu ? 24 : this.mode === 'pause' ? 12 : 60
+    this.view.engine.cap = menu ? 24 : this.mode === 'pause' ? 12 : this.view.q.cap
     if (this.mode === 'play') {
       const clock = ui.querySelector('#clock')!,
         prompt = ui.querySelector<HTMLButtonElement>('.prompt')!
@@ -370,7 +435,7 @@ class Game {
       this.target =
         nearest(
           this.input.pose,
-          spots.filter((a) => !['desk', 'bowl', 'shelf', 'kettle'].includes(a.id)),
+          spots.filter((a) => !['desk', 'bowl'].includes(a.id)),
           touch,
         )?.id ?? ''
       const id = this.target,
@@ -396,6 +461,14 @@ class Game {
       if (prompt.textContent !== title) prompt.textContent = title
     }
     this.view.draw(dt, this.s, this.input, menu, this.seat)
+    const kettle = this.view.room.kettle
+    const tilt = this.brew.step === 2 ? Math.sin(Math.min(Math.PI, this.brew.elapsed * 2.1)) : 0
+    kettle.rotation.x = tilt * 0.89
+    kettle.position.y = 2.7 + tilt * 0.39
+    if (this.sip > 0) {
+      this.sip = Math.max(0, this.sip - dt)
+      this.view.engine.camera.rotateX(0.043 * Math.sin(this.sip * 3.14))
+    }
     this.tackle.update(this.fish, this.view.engine.camera, this.view.t, this.view.sky)
     const camera = this.view.engine.camera.position
     this.audio.mix(this.s, camera.x, camera.z, this.walked, !menu && this.mode !== 'pause')

@@ -1,3 +1,4 @@
+import { presets, economical, type Quality } from '../rendering/quality'
 import { Garden } from './garden'
 import { Life } from './life'
 import { Vector3 } from 'three'
@@ -22,6 +23,16 @@ export class View {
   garden
   seatEase = 0
   t = 0
+  q: Quality = presets.balanced
+  quality(q: Quality) {
+    this.q = q
+    this.engine.scale = q.scale
+    this.engine.dpr = q.dpr
+    this.engine.resize()
+    this.sky.quality(q.shadows, q.reflections, q.reflections >= 1280 ? 1 : q.reflections >= 960 ? 2 : 3)
+    this.forest.quality(q.density)
+    this.engine.renderer.domElement.classList.toggle('effects', q.effects)
+  }
   private target = new Vector3()
   constructor(
     public engine: Engine,
@@ -35,7 +46,7 @@ export class View {
     this.room = furniture(scene, this.m, this.world)
     this.garden = new Garden(scene, this.m)
     this.life = new Life(scene, this.m)
-    this.forest.quality(0.72)
+    this.quality(economical(engine.renderer.getContext()) ? presets.low : presets.balanced)
     engine.renderer.toneMappingExposure = 1.14
   }
   toggle(open: boolean) {
@@ -78,11 +89,18 @@ export class View {
     }
     const p = camera.position
     this.garden.update(s, this.t)
-    this.life.update(s, this.t, p)
+    this.life.update(s, this.t, p, this.q.density)
     this.forest.terrainMat.roughness = 0.97 - s.sky.wet * 0.52
     this.forest.terrainMat.color.setScalar(1 - s.sky.wet * 0.22)
-    this.forest.update(this.t, p.x, p.z, s.sky.wind, 150)
-    this.sky.update(this.t, menu ? 17.3 : s.clock.minute / 60, s.sky.cloud, s.sky.rain, s.sky.mist)
+    this.forest.update(this.t, p.x, p.z, s.sky.wind, this.q.range)
+    this.sky.update(
+      this.t,
+      menu ? 17.3 : s.clock.minute / 60,
+      s.sky.cloud,
+      s.sky.rain,
+      s.sky.mist,
+      this.q.range,
+    )
   }
   restore(p: Pose, input: Input) {
     input.place(p)

@@ -23,7 +23,8 @@ export default defineConfig({
     ? undefined
     : [
         {
-          reuseExistingServer:!process.env.CI,command: 'npm run dev -- --port 5193 --strictPort',
+          reuseExistingServer: !process.env.CI,
+          command: 'npm run dev -- --port 5193 --strictPort',
           url: 'http://127.0.0.1:5193' + (process.env.BASE_PATH || '/'),
         },
         { command: 'npm run preview -- --host 127.0.0.1 --port 4173 --strictPort', url: baseURL },
