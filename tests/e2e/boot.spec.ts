@@ -9,6 +9,7 @@ test('WebGL2 canvas starts without errors', async ({ page }) => {
     if (r.status() >= 400) errors.push(r.url())
   })
   await page.goto('./')
+  await expect(page.getByRole('button', { name: 'Bắt đầu' })).toBeVisible()
   await expect(page.locator('canvas').first()).toBeVisible()
   expect(
     await page

@@ -1,91 +1,292 @@
 import './style.css'
-import { Materials } from './world/models'
-import { Forest } from './world/forest'
-import { buildCabin } from './world/cabin'
-import { Sky } from './rendering/sky'
 import { Engine } from './engine'
 import { Input, type Mode } from './player'
-import { Collision, structure } from './world/layout'
+import { View } from './world/view'
+import { categories, collectWood, newSave, timeText, toggleFire, type Save } from './game/state'
+import { nearest, seats, spots } from './game/spots'
+import { spawn } from './world/layout'
+import { label, type Language } from './ui/text'
+import { icon, logo } from './ui/icons'
 const ui = document.querySelector('main')!
 const canvas = document.createElement('canvas')
+const toast = document.createElement('output')
 document.body.prepend(canvas)
+document.body.append(toast)
+let game: Game | undefined
 function recovery() {
-  ui.innerHTML =
-    '<section>WebGL2 không khả dụng. Bật tăng tốc đồ họa rồi thử lại.<br><button>Thử lại</button></section>'
+  game?.stop()
+  ui.className = 'shade'
+  ui.innerHTML = `<section>${label('error')}<p><button>${label('retry')}</button></p></section>`
   ui.querySelector('button')!.onclick = () => location.reload()
 }
-try {
-  const engine = new Engine(canvas, recovery)
-  const world = new Collision()
-  structure(world)
-  let mode: Mode = 'menu'
-  const input = new Input(
-    canvas,
-    world,
-    () => mode,
-    (key) => {
-      if (['Escape', 'blur', 'unlock'].includes(key) && mode === 'play') panel('pause')
-    },
-  )
-  function panel(next: Mode) {
-    mode = next
-    input.unlock()
-    ui.innerHTML =
-      mode === 'play'
-        ? ''
-        : `<section><h1>Little Cabin</h1><button>${mode === 'menu' ? 'Bắt đầu' : 'Tiếp tục'}</button></section>`
-    const button = ui.querySelector('button')
-    if (button) button.onclick = () => panel('play')
+const touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0
+class Game {
+  s = newSave()
+  mode: Mode = 'boot'
+  lang: Language = 'vi'
+  active = false
+  seat = ''
+  filter = 'all'
+  target = ''
+  toastUntil = 0
+  lastAction = 0
+  input: Input
+  handlers = new AbortController()
+  constructor(public view: View) {
+    this.input = new Input(
+      canvas,
+      view.world,
+      () => this.mode,
+      (k) => this.key(k),
+    )
+    ui.addEventListener(
+      'click',
+      (e) => {
+        const b = (e.target as Element).closest('button')
+        if (b?.dataset.act) this.action(b.dataset.act)
+      },
+      { signal: this.handlers.signal },
+    )
+    this.show('menu')
+    view.engine.start(
+      (dt) => this.step(dt),
+      (dt) => this.draw(dt),
+    )
   }
-  panel('menu')
-  const m = new Materials(),
-    sky = new Sky(engine),
-    forest = new Forest(engine.scene, m, world, 727)
-  buildCabin(engine.scene, m, world)
-  forest.quality(0.72)
-  engine.renderer.toneMappingExposure = 1.14
-  let t = 0
-  let frames = 0
-  const started = performance.now()
-  engine.start(
-    (dt) => input.step(dt),
-    (dt) => {
-      t += dt
-      const { x, z, pitch, yaw } = input.pose
-      engine.camera.position.set(x, input.eye + 1.64, z)
-      engine.camera.rotation.set(pitch, Math.PI + yaw, 0, 'YXZ')
-      if (mode === 'menu') {
-        engine.camera.position.set(-8, 3.1, 12)
-        engine.camera.lookAt(-6, 3.8, 0.5)
-      }
-      if (import.meta.env.DEV) {
-        const test = new URLSearchParams(location.search).get('cam')
-        if (test) {
-          const [a, b, c, d, e, f] = test.split(',').map(Number)
-          engine.camera.position.set(a, b, c)
-          engine.camera.lookAt(d, e, f)
-        }
-      }
-      const p = engine.camera.position
-      forest.update(t, p.x, p.z, 0.3, 150)
-      sky.update(t, mode === 'menu' ? 17.3 : 8.55, 0.25, 0, 0.04)
-      if (import.meta.env.DEV && ++frames === 120)
-        console.info(
-          '120 renders including first shader compile',
-          performance.now() - started,
-          engine.renderer.info.render,
+  t = (id: string) => label(id, this.lang)
+  note(msg: string) {
+    toast.textContent = msg
+    toast.classList.add('show')
+    this.toastUntil = performance.now() + 2550
+  }
+  btn = (id: string, key = id, cls = '', disabled = false) =>
+    `<button data-act="${id}" class="${cls}" ${disabled ? 'disabled' : ''} aria-label="${this.t(key)}" title="${this.t(key)}">${icon(key)}${cls.includes('round') ? '' : this.t(key)}${cls.includes('primary') ? icon('arrow') : ''}</button>`
+  panel = (title: string, body: string) =>
+    `<section role="dialog" aria-modal="true" aria-label="${this.t(title)}"><header><h2>${this.t(title)}</h2>${this.btn('back', 'close', 'round')}</header>${body}</section>`
+  show(mode: Mode) {
+    this.mode = mode
+    this.input.unlock()
+    const b = this.btn,
+      t = this.t
+    let html = ''
+    ui.className = 'shade'
+    switch (mode) {
+      case 'menu':
+        ui.className = 'title'
+        html = `<article>${logo}<h1>Little Cabin</h1><div class="subtitle">A Quiet Place in the Woods</div><nav>${b('new', 'start', 'primary')}${b('continue', 'continue', '', !this.active)}${b('about')}</nav></article><footer><button data-act="lang">${this.lang === 'vi' ? 'VI / EN' : 'EN / VI'}</button></footer>`
+        break
+      case 'new':
+        html = this.panel(
+          'new',
+          `<label>${t('catName')}<input id="pet" maxlength="22" value="Mơ"></label>${b('enter', 'enter', 'primary')}`,
         )
-      if (import.meta.env.DEV) canvas.dataset.position = JSON.stringify(input.pose)
-    },
-  )
-  window.addEventListener('pagehide', (e) => {
-    if (!e.persisted) {
-      input.dispose()
-      sky.dispose()
-      engine.dispose()
+        break
+      case 'dialog':
+        html = this.panel('about', `<p>Little Cabin · 1.0.0-rc.1</p><p>${t('credits')}</p>`)
+        break
+      case 'play':
+        ui.className = 'playing'
+        html = `<div class="clock">${icon('sun')}<span id="clock"></span></div><div class="bar">${!touch ? b('lock', 'lock', 'round') : ''}${b('bag', 'bag', 'round')}${b('pause', 'pause', 'round')}</div><i class="aim"></i><button class="prompt" data-act="use" hidden></button>${touch ? '<div class="stick"></div>' : ''}${this.s.tutorial ? '<aside>' + t('guide') + b('skip') + '</aside>' : ''}`
+        break
+      case 'pause':
+        html = this.panel('pause', b('resume', 'resume', 'primary') + b('bag') + b('home') + b('menu'))
+        break
+      case 'seat':
+        ui.className = 'playing'
+        html = `<div class="bar">${b('stand')}</div>`
+        break
+      case 'bag': {
+        const cat = categories[this.filter as keyof typeof categories]
+        html = this.panel(
+          'bag',
+          `<div class="row">${['all', ...Object.keys(categories)].map((n) => b('cat:' + n, n, this.filter === n ? 'chosen' : '')).join('')}</div><div class="list">${
+            Object.entries(this.s.bag)
+              .filter(([id, n]) => n && (!cat || cat.includes(id)))
+              .map(([id, n]) => `<div title="${t(id)}">${t(id)} <strong>× ${n}</strong></div>`)
+              .join('') || t('empty')
+          }</div>`,
+        )
+        break
+      }
     }
-  })
-} catch (e) {
-  console.error(e)
-  recovery()
+    ui.innerHTML = html
+    if (ui.classList.contains('shade')) ui.querySelector<HTMLElement>('input,button:not(.round)')?.focus()
+  }
+  key(key: string) {
+    const mode = this.mode
+    if (key === 'blur' || key === 'unlock') {
+      if (mode === 'play') this.show('pause')
+      return
+    }
+    if (key === 'Escape') {
+      this.action('back')
+      return
+    }
+    if (mode === 'play') {
+      if (key === 'KeyE') this.action('use')
+      if (key === 'KeyI' || key === 'Tab') this.show('bag')
+      if (key === 'KeyH') ui.classList.toggle('hidden')
+    } else if (mode === 'bag' && key === 'KeyI') this.show('play')
+    else if (mode === 'seat' && key === 'KeyE') this.action('stand')
+  }
+  action(cmd: string): void {
+    switch (cmd) {
+      case 'new':
+        this.show('new')
+        break
+      case 'lang':
+        this.lang = this.lang === 'vi' ? 'en' : 'vi'
+        this.show('menu')
+        break
+      case 'about':
+        this.show('dialog')
+        break
+      case 'enter':
+        this.start(newSave(ui.querySelector('input')!.value))
+        break
+      case 'continue':
+        this.start(this.s)
+        break
+      case 'skip':
+        this.s.tutorial = false
+        ui.querySelector('aside')?.remove()
+        break
+      case 'lock':
+        this.input.lock()
+        break
+      case 'pause':
+      case 'bag':
+        this.show(cmd)
+        break
+      case 'menu':
+        this.s.player = { ...this.input.pose }
+        this.show('menu')
+        break
+      case 'resume':
+        this.show('play')
+        break
+      case 'home':
+        this.input.place(spawn())
+        this.show('play')
+        break
+      case 'back':
+        if (this.mode === 'menu') return
+        if (this.mode === 'seat') return this.action('stand')
+        this.show(
+          this.mode === 'play' ? 'pause' : ['new', 'dialog'].includes(this.mode) ? 'menu' : 'play',
+        )
+        break
+      case 'stand':
+        this.seat = ''
+        this.input.place(this.s.player)
+        this.show('play')
+        break
+      case 'use':
+        if (this.mode === 'play' && performance.now() - this.lastAction > 240) {
+          this.lastAction = performance.now()
+          this.use()
+        }
+        break
+      default:
+        if (cmd.startsWith('cat:')) {
+          this.filter = cmd.slice(4)
+          this.show('bag')
+        }
+    }
+  }
+  start(save: Save) {
+    this.s = save
+    this.active = true
+    this.seat = ''
+    this.view.toggle(save.house.open)
+    this.input.place(save.player)
+    this.show('play')
+  }
+  use() {
+    const id = this.target,
+      h = this.s.house,
+      p = this.input.pose,
+      t = this.t
+    if (id === 'door') {
+      if (Math.abs(p.z) < 0.39 || (p.z < 0 && Math.hypot(p.x + 0.77, p.z) < 1.81))
+        return this.note(t('move'))
+      h.open = !h.open
+      this.view.toggle(h.open)
+    } else if (id === 'lamp' || id === 'porch' || id === 'curtain') h[id] = !h[id]
+    else if (id === 'woodpile')
+      return this.note(collectWood(this.s) ? t('wood') + ' +4 · ' + t('supplies') + ' +6' : t('tomorrow'))
+    else if (id === 'fire' || id === 'camp') {
+      if (!toggleFire(this.s, id)) return this.note(t('missingWood'))
+    } else if (seats[id]) {
+      this.s.player = { ...p }
+      this.seat = id
+      p.yaw = seats[id].yaw
+      p.pitch = seats[id].pitch
+      this.show('seat')
+    }
+  }
+  step(dt: number) {
+    this.input.step(dt)
+  }
+  draw(dt: number) {
+    if (performance.now() > this.toastUntil) toast.classList.remove('show')
+    const menu = ['menu', 'new', 'dialog'].includes(this.mode)
+    this.view.engine.cap = menu ? 24 : this.mode === 'pause' ? 12 : 60
+    if (this.mode === 'play') {
+      const clock = ui.querySelector('#clock')!,
+        prompt = ui.querySelector<HTMLButtonElement>('.prompt')!
+      const text = this.t('day') + ' ' + this.s.clock.day + ' · ' + timeText(this.s.clock.minute)
+      if (clock.textContent !== text) clock.textContent = text
+      this.target =
+        nearest(
+          this.input.pose,
+          spots.filter(
+            (a) =>
+              ['door', 'porch', 'lamp', 'woodpile', 'curtain', 'fire', 'camp'].includes(a.id) ||
+              seats[a.id],
+          ),
+          touch,
+        )?.id ?? ''
+      const id = this.target,
+        h = this.s.house
+      const act = id === 'door' && h.open ? 'shut' : id
+      const suffix =
+        id === 'lamp' || id === 'porch' || id === 'curtain' || id === 'fire' || id === 'camp'
+          ? ' · ' + this.t(h[id] ? 'off' : 'on')
+          : ''
+      prompt.hidden = !id
+      const title = (touch ? '' : 'E   ') + this.t(act) + suffix
+      if (prompt.textContent !== title) prompt.textContent = title
+    }
+    this.view.draw(dt, this.s, this.input, menu, this.seat)
+    if (import.meta.env.DEV) canvas.dataset.position = JSON.stringify(this.input.pose)
+  }
+  stop() {
+    this.handlers.abort()
+    this.input.dispose()
+    this.view.dispose()
+  }
 }
+async function boot() {
+  try {
+    const progress = async (value: number) => {
+      ui.innerHTML = `<div class="loader">${logo}<p>${label('loading')}</p><progress value="${value}" max="3"></progress></div>`
+      await new Promise(requestAnimationFrame)
+    }
+    await progress(0)
+    const engine = new Engine(canvas, recovery)
+    await progress(1)
+    const view = new View(engine)
+    await progress(2)
+    await engine.renderer.compileAsync(engine.scene, engine.camera)
+    await progress(3)
+    game = new Game(view)
+  } catch (error) {
+    console.error(error)
+    recovery()
+  }
+}
+window.addEventListener('pagehide', (e) => {
+  if (!e.persisted) game?.stop()
+})
+boot()

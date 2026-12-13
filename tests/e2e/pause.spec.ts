@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 test('movement, drag and pause', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('button', { name: 'Bắt đầu' }).click()
+  await page.getByRole('button', { name: 'Đến căn nhà' }).click()
   await page.keyboard.down('w')
   await page.mouse.move(300, 200)
   await page.mouse.down()

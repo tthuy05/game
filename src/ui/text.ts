@@ -1,0 +1,87 @@
+const rows = `
+start|Bắt đầu|New game
+resume|Tiếp tục|Resume
+continue|Chơi tiếp|Continue
+pause|Tạm dừng|Pause
+home|Về hiên nhà|Return to cabin
+menu|Về màn hình chính|Main menu
+close|Đóng|Close
+back|Quay lại|Back
+door|Mở cửa|Open door
+shut|Đóng cửa|Close door
+porch|Đèn hiên|Porch lights
+lamp|Đèn bàn|Table lamp
+woodpile|Lấy củi và nguyên liệu|Gather wood and supplies
+fire|Lò sưởi|Fireplace
+camp|Lửa trại|Campfire
+curtain|Rèm cửa|Curtains
+porchSeat|Ngồi ở hiên|Sit on the porch
+jetty|Ngồi ở bến|Sit on the pier
+lookout|Ngắm thung lũng|Valley overlook
+log|Ngồi bên lửa|Sit by the fire
+reading|Ghế đọc sách|Reading chair
+stand|Đứng lên|Stand up
+radio|Radio|Radio
+on|Bật|On
+off|Tắt|Off
+missingWood|Cần củi từ kho cạnh hiên nhà.|Get wood from the shed beside the porch.
+tomorrow|Ngày mai sẽ có thêm đồ.|More supplies arrive tomorrow.
+move|Lùi lại một bước để mở lối.|Step back to clear the door.
+drag|Kéo để nhìn quanh|Drag to look around
+lock|Điều khiển bằng chuột|Lock mouse
+bag|Túi đồ|Inventory
+all|Tất cả|All
+supplies|Vật dụng|Supplies
+seeds|Hạt giống|Seeds
+seed|Hạt|Seed
+plants|Cây|Plants
+fish|Cá|Fish
+drinks|Đồ uống|Drinks
+decor|Trang trí|Decoration
+wood|Củi|Firewood
+beans|Hạt cà phê|Coffee beans
+cacao|Bột cacao|Cocoa powder
+mint|Bạc hà|Mint
+rod|Cần câu|Fishing rod
+can|Bình tưới|Watering can
+daisy|Cúc trắng|Daisy
+lavender|Oải hương|Lavender
+sunflower|Hướng dương|Sunflower
+berry|Dâu tây|Strawberry
+aster|Thạch thảo|Wild aster
+rug|Thảm dệt|Woven rug
+picture|Tranh núi|Mountain print
+cushion|Gối tựa|Cushion
+pot|Chậu cây|Potted plant
+books|Chồng sách|Books
+chair|Ghế gỗ|Wooden chair
+mug|Tách sứ|Ceramic mug
+vase|Lọ hoa|Flower vase
+wreath|Vòng lá|Leaf wreath
+candle|Nến|Candle
+basket|Giỏ mây|Basket
+day|Ngày|Day
+empty|Chưa có gì ở đây.|Nothing here yet.
+new|Một khởi đầu mới|A fresh start
+catName|Tên chú mèo của bạn|Your cat's name
+enter|Đến căn nhà|Enter the cabin
+about|Giới thiệu|About
+credits|Một kỳ nghỉ nhỏ bên hồ. Hình ảnh và âm thanh được tạo riêng cho Little Cabin. Game sử dụng Three.js theo giấy phép MIT.|A small retreat on the lakeshore. Original art and sound for Little Cabin. Made with Three.js under the MIT license.
+error|Không thể mở cảnh 3D. Hãy bật tăng tốc đồ họa, kiểm tra WebGL2 và tải lại.|The 3D scene could not start. Enable graphics acceleration, check WebGL2 and reload.
+retry|Thử lại|Retry
+loading|Đang mở lối vào rừng|Preparing the forest
+guide|WASD để đi · Kéo để nhìn · E để tương tác · Esc để nghỉ|WASD to walk · Drag to look · E to interact · Esc to pause
+skip|Bỏ qua|Skip
+`
+  .trim()
+  .split('\n')
+  .map((row) => row.split('|'))
+export const vi: Record<string, string> = Object.fromEntries(rows.map(([id, v]) => [id, v]))
+export const en: Record<string, string> = Object.fromEntries(rows.map(([id, , v]) => [id, v]))
+export type Language = 'vi' | 'en'
+export function label(id: string, lang: Language = 'vi'): string {
+  if (id.startsWith('seed-')) return label('seed', lang) + ' · ' + label(id.slice(5), lang)
+  return (lang === 'vi' ? vi : en)[id] || en[id] || id
+}
+export const escapeHtml = (s: string) =>
+  s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
