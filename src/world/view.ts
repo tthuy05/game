@@ -152,6 +152,7 @@ export class View {
     input.place(p)
   }
   dispose() {
+    this.personal.dispose()
     this.sky.dispose()
     this.env?.dispose()
     const materials = new Set<Material>(),

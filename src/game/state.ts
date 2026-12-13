@@ -74,12 +74,21 @@ export type Save = {
   tutorial: boolean
   woodDay: number
 }
+// Local network previews may lack randomUUID outside a secure context.
+export function uniqueId(): string {
+  return (
+    crypto.randomUUID?.() ??
+    Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => n.toString(16).padStart(2, '0')).join(
+      '',
+    )
+  )
+}
 export function newSave(name = 'Mơ'): Save {
   const now = new Date().toISOString()
   return {
     schemaVersion: 2,
-    gameVersion: '1.0.0-rc.1',
-    saveId: crypto.randomUUID(),
+    gameVersion: '1.0.0',
+    saveId: uniqueId(),
     createdAt: now,
     updatedAt: now,
     worldSeed: 727,

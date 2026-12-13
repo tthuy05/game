@@ -164,6 +164,44 @@ export function furniture(scene: T.Scene, m: Materials, c: Collision) {
       -i * 0.19,
     )
   pot.finish()
+  const stream = new T.Mesh(
+    new T.CylinderGeometry(0.01, 0.006, 1, 8),
+    new T.MeshStandardMaterial({ color: 0xffdeab, roughness: 0.13, transparent: true, opacity: 0.8 }),
+  )
+  stream.visible = false
+  scene.add(stream)
+  const spoon = group(scene, 4.06, 2.85, -3.26)
+  const utensil = new Models(m, spoon)
+  utensil.rod(0.03, 0.073, 0, 0.012, 0.24, '#ded4af', m.iron, -0.28)
+  utensil.oval(0, -0.032, 0, 0.03, 0.065, 0.014, '#ded4af', m.iron)
+  utensil.finish(false)
+  spoon.visible = false
+  function pour(elapsed: number, stirring: number) {
+    spoon.visible = stirring > 0
+    if (spoon.visible) {
+      spoon.rotation.y = stirring * 13
+      spoon.position.set(
+        4.06 + 0.029 * Math.cos(spoon.rotation.y),
+        2.85 + Math.pow(1 - stirring, 5) * 0.15,
+        -3.26 - 0.029 * Math.sin(spoon.rotation.y),
+      )
+    }
+    if (!elapsed && !stream.visible && !kettle.rotation.x) return
+    const lift = Math.sin(Math.min(Math.PI, elapsed * 2.1))
+    const tilt = 0.89 * lift
+    // Track the spout tip as the kettle tips toward the first cup.
+    const reach = 0.421 * Math.sin(tilt) + 0.391 * Math.cos(tilt)
+    kettle.rotation.x = tilt
+    kettle.position.set(4.29 - lift * 0.23, 2.7 + lift * 0.48, -3.8 + lift * (0.54 - reach))
+    stream.visible = lift > 0.79
+    if (!stream.visible) return
+    const dx = kettle.position.x - 4.06,
+      dz = kettle.position.z + reach + 3.26
+    const dy = kettle.position.y + 0.421 * Math.cos(tilt) - 0.391 * Math.sin(tilt) - 2.85
+    stream.position.set(4.06 + dx / 2, 2.85 + dy / 2, -3.26 + dz / 2)
+    stream.scale.y = Math.hypot(dx, dy, dz)
+    stream.rotation.set(Math.atan2(dz, dy), 0, -Math.atan2(dx, Math.hypot(dy, dz)))
+  }
   // Window drapes
   const curtains = [-1, 1].map((s) => {
     const obj = group(scene, 2.8 + 1.12 * s, 3.32, -0.235),
@@ -241,5 +279,5 @@ export function furniture(scene: T.Scene, m: Materials, c: Collision) {
   const pendant = new T.PointLight(0xffc47f, 19, 8, 1.7)
   pendant.position.set(0, 3.56, -3.5)
   scene.add(lamp, pendant)
-  return { lamp, bulb, glow, curtains, kettle, pendant }
+  return { lamp, bulb, glow, curtains, pour, pendant }
 }

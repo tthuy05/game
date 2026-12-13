@@ -88,7 +88,9 @@ export class Cat {
   private next = 0
   private wait = 6
   private hungry = false
+  private outing = false
   reset(s: Save) {
+    this.outing = s.pet.node < 3
     this.next = s.pet.node
     this.wait = 4
     this.hungry = false
@@ -115,14 +117,21 @@ export class Cat {
         : wet
           ? 0
           : s.house.open
-            ? 4
-            : outside
+            ? this.outing
               ? 4
-              : s.pet.friendship > 1
-                ? 2
-                : 1
+              : 0
+            : outside
+              ? this.outing
+                ? 4
+                : 3
+              : this.outing
+                ? s.pet.friendship > 1
+                  ? 2
+                  : 1
+                : 0
       if (node === dest) {
         this.state = this.hungry ? 'eat' : wet ? 'sleep' : 'rest'
+        if (!this.hungry && !wet) this.outing = !this.outing
         this.hungry = false
         this.wait = 5
         this.yaw = 1.78

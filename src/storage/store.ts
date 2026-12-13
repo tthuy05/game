@@ -1,5 +1,5 @@
 import { validate, recover } from './schema'
-import { timeText, type Save } from '../game/state'
+import { timeText, uniqueId, type Save } from '../game/state'
 export type Photo = {
   id: string
   date: string
@@ -12,7 +12,7 @@ export type Photo = {
 }
 export function metadata(s: Save, spot: string) {
   return {
-    id: crypto.randomUUID(),
+    id: uniqueId(),
     date: new Date().toISOString(),
     day: s.clock.day,
     time: timeText(s.clock.minute),
@@ -130,17 +130,20 @@ export class Store {
     this.db?.close()
   }
 }
+// Group changes from the same input or simulation tick. Start writing
+// before the next user event, including a fast reload after an unlock.
 export class Debounce {
-  private pending = 0
+  private pending?: () => void
   queue(task: () => void) {
-    this.cancel()
-    this.pending = window.setTimeout(() => {
-      this.pending = 0
-      task()
-    }, 350)
+    if (!this.pending)
+      queueMicrotask(() => {
+        const next = this.pending
+        this.pending = undefined
+        next?.()
+      })
+    this.pending = task
   }
   cancel() {
-    if (this.pending) clearTimeout(this.pending)
-    this.pending = 0
+    this.pending = undefined
   }
 }

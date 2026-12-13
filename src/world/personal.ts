@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { slots, Cat } from '../game/progress'
+import { slots, Cat, canPlace } from '../game/progress'
 import { styles, type Save, type Decoration } from '../game/state'
 import { cup, housePlant } from './interior'
 import { group, Models, Materials } from './models'
@@ -91,6 +91,24 @@ export class Personal {
   private placed: Record<string, T.Group> = {}
   private cache = new Map<string, T.Group>()
   private marker
+  private originals = new Map<T.InstancedMesh<T.BufferGeometry, T.Material>, T.Material>()
+  private restorePreview() {
+    for (const [mesh, original] of this.originals) {
+      mesh.material.dispose()
+      mesh.material = original
+    }
+    this.originals.clear()
+  }
+  dispose() {
+    this.restorePreview()
+    for (const obj of this.cache.values()) {
+      if (!obj.parent)
+        obj.traverse((child) => {
+          if (child instanceof T.InstancedMesh) child.dispose()
+        })
+    }
+    this.cache.clear()
+  }
   private collider: Rect = [-3.61, 1.15, 0.46, 0.46]
   private animalLegs = 0
   constructor(
@@ -157,6 +175,7 @@ export class Personal {
     this.marker.visible = false
   }
   sync(s: Save, key = '', preview?: Decoration) {
+    this.restorePreview()
     for (const obj of Object.values(this.placed)) obj.removeFromParent()
     this.placed = {}
     const i = this.world.boxes.indexOf(this.collider)
@@ -166,6 +185,7 @@ export class Personal {
     for (const [name, a] of Object.entries(slots)) {
       const wall = ['entry', 'wall'].includes(name)
       if (name === key) {
+        this.marker.material.color.setHex(preview && !canPlace(s, key, preview) ? 0xf25c49 : 0xffcd73)
         this.marker.position.set(a.x, a.y + 0.04, a.z + 0.08)
         this.marker.rotation.x = wall ? 0 : 1.57
       }
@@ -177,6 +197,20 @@ export class Personal {
       obj.position.set(a.x, a.y, a.z)
       obj.rotation.y = wall ? 0 : d.rotation * 1.5707963
       obj.scale.setScalar(name === 'sill' ? 0.58 : 1)
+      const placed = s.decor[name]
+      if (
+        name === key &&
+        preview &&
+        (d.item !== placed?.item || d.rotation !== placed.rotation || d.variant !== placed.variant)
+      ) {
+        for (const child of obj.children) {
+          if (!(child instanceof T.InstancedMesh) || Array.isArray(child.material)) continue
+          this.originals.set(child, child.material)
+          child.material = child.material.clone()
+          child.material.transparent = true
+          child.material.opacity = 0.68
+        }
+      }
       this.scene.add(obj)
       this.placed[name] = obj
     }

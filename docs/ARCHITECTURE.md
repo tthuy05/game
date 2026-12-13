@@ -1,4 +1,23 @@
-# Runtime
-A single Engine owns WebGL2, resizing and a fixed 60 Hz simulation loop with bounded catch-up. Input tracks pointer IDs and keeps a safe pose. Collision uses a radius against axis-aligned obstacles and a shared height function for walking. World generation and gameplay use separate random streams. The player does not carry Three.js references.
+# Runtime architecture
 
-Forest partitions instances by 24 m cells. The three vegetation tiers share geometry. Models groups props by material and mesh before instancing. Sky renders a clipped reflection pass on a lower frequency than the main camera. The lake never renders itself. Texture colour maps are sRGB and Three.js does the output transform. See ART_DIRECTION.md.
+## Ownership
+
+One Game in src/main.ts coordinates the UI and forwards actions. Engine owns a single WebGL2 renderer, perspective camera, resize observer via window events and animation frame. Input owns pointer capture, keyboard, touch IDs, cursor lock and the last safe pose. Game modes are a discriminated string union in player.ts. New Game and Continue replace plain data and reuse the same scene. Abort signals release listeners when the page leaves. A lost graphics context leads to a reload prompt. Save transactions run independently of the GPU.
+
+The loop uses 1/60-second simulation steps, a bounded accumulator and a maximum 125 ms update after a stall. A hidden tab stops stepping. Movement works in play and a five-metre photo radius. Seats allow looking around. Menus stop world time. Fishing and brewing advance their own phases while focused. Sleep advances to 06:30 in one operation. Quiet moments simulate a clone and discard the preview on exit. Volume and motion preferences stay in effect.
+
+## World and rendering
+
+World coordinates use metres with +Y up and +Z toward the lake. A shared height function, player radius, box obstacles and an explicit shoreline replace a general rigid body engine. Layout masks keep the cabin and paths clear. Static shapes use shared buffers grouped by material. Terrain shares vertex data across 36 tiles. Vegetation occupies 24 m cells with distance hysteresis and instanced density tiers. Deterministic streams for the forest, audio and fishing are independent.
+
+Materials use generated colour and bump patterns. The sky interpolates lighting keys and weather profiles. The renderer applies ACES tone mapping. A procedural environment is prefiltered on capable desktop devices. The lake uses a clipped, reduced resolution camera pass with water hidden. Reflections fall back to a sky approximation. Directional shadows are refreshed periodically. The photo tool draws a fresh frame to a separate encoder canvas. The overlay and controls stay out of captures.
+
+## Gameplay and persistence
+
+src/game has no DOM or renderer objects. A typed Save holds stable IDs, item quantities, weather seed and schedule, six plots, decoration anchors, journal, single-use rewards, cat waypoint and house state. Activities use checked inventory deltas. Cancelled casts and brews do not spend resources. A catch is credited once before a potential release. The record length survives release. Daily supply collection checks the last game day. There is no offline clock.
+
+Schema 2 validates file size, object shape, IDs, finite values and bounds. Version 1 migration supplies missing fields and maps planter to pot. Unknown or invalid input is rejected. Unsafe player coordinates return to the porch. A microtask coalesces changes from one action before the next input event. A periodic save also records movement. The inventory validator requires the starter keys and accepts earned item IDs from the catalog. The world store in IndexedDB keeps main, backup and revision keys. A serialized transaction checks the revision before replacing a save to detect a second writer. Photo blobs and thumbnails use the album store. Settings have a separate validated version in localStorage. Export includes progress only.
+
+## Build and diagnostics
+
+Vite resolves static paths relative to the build by default. The Pages job uses its own project base. Playwright exercises the production preview and a dev-only fixture for initial player poses. Dev URL parameters include `pose=x,z,yaw,pitch`, `cam=x,y,z,targetX,targetY,targetZ` and `sky=rain`. The benchmark sends the scenario event with hour, sky, camera profile and preset. Keep these adapters behind import.meta.env.DEV. Production has no debug panel or test route.

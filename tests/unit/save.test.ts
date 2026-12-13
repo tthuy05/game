@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest'
-import { newSave } from '../../src/game/state'
+import { award } from '../../src/game/progress'
+import { newSave, trade, items } from '../../src/game/state'
 import { metadata, Debounce } from '../../src/storage/store'
 import { validate, recover, parseSave } from '../../src/storage/schema'
 it('round trips, restores the last backup and rejects corrupt versions', () => {
@@ -30,20 +31,39 @@ it.each([
   { unlocks: ['bogus'] },
   { decor: { sill: { item: 'chair', rotation: 0, variant: 1 } } },
 ])('rejects unsafe fields %o', (patch) => expect(() => validate({ ...newSave(), ...patch })).toThrow())
-it('coalesces writes', () => {
-  vi.useFakeTimers()
-  vi.stubGlobal('window', globalThis)
-  try {
-    const d = new Debounce(),
-      fn = vi.fn()
-    d.queue(fn)
-    d.queue(fn)
-    vi.advanceTimersByTime(349)
-    expect(fn).not.toHaveBeenCalled()
-    vi.advanceTimersByTime(1)
-    expect(fn).toHaveBeenCalledOnce()
-  } finally {
-    vi.useRealTimers()
-    vi.unstubAllGlobals()
+it('commits the latest change once per turn and honours cancellation', async () => {
+  const d = new Debounce(),
+    earlier = vi.fn(),
+    latest = vi.fn()
+  d.queue(earlier)
+  d.queue(latest)
+  expect(latest).not.toHaveBeenCalled()
+  await Promise.resolve()
+  expect(earlier).not.toHaveBeenCalled()
+  expect(latest).toHaveBeenCalledOnce()
+  d.queue(latest)
+  d.cancel()
+  await Promise.resolve()
+  expect(latest).toHaveBeenCalledOnce()
+})
+
+it('saves new item types earned after the first day', () => {
+  const s = newSave()
+  award(s, 'door')
+  award(s, 'pier')
+  award(s, 'catch')
+  award(s, 'harvest')
+  expect(trade(s, { coffee: 1, perch: 1, berry: 2 })).toBe(true)
+  s.journal.fish.perch = 18
+  s.journal.plants.push('berry')
+  expect(parseSave(JSON.stringify(s))).toEqual(s)
+  expect(trade(s, Object.fromEntries(items.map((id) => [id, 1])))).toBe(true)
+  expect(validate(s)).toEqual(s)
+})
+it('rejects invalid additional item counts without changing the save', () => {
+  const s = newSave()
+  for (const extra of [{ perch: -1 }, { tea: 1.6 }, { fishbone: 1 }, { carp: Infinity }, { mug: '2' }]) {
+    expect(() => validate({ ...s, bag: { ...s.bag, ...extra } })).toThrow()
   }
+  expect(validate(s)).toEqual(s)
 })

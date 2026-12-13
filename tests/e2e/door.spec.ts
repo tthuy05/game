@@ -28,4 +28,29 @@ test('porch light, door, bag and pause', async ({ page }) => {
   await expect(page.locator('.list')).toContainText('Bạc hà')
   await page.keyboard.press('Escape')
   await expect(act('pause')).toBeVisible()
+  // The door unlocks a seed absent from a new save. Wait for the debounced autosave.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          const db = await new Promise<IDBDatabase>((resolve, reject) => {
+            const req = indexedDB.open('little-cabin')
+            req.onsuccess = () => resolve(req.result)
+            req.onerror = () => reject(req.error)
+          })
+          const read = db.transaction('world').objectStore('world').get('main')
+          db.close()
+          return new Promise<boolean>((resolve) => {
+            read.onsuccess = () =>
+              resolve(read.result?.bag?.['seed-berry'] === 1 && !read.result.house.open)
+          })
+        }),
+      { intervals: [100, 300, 500], timeout: process.env.CI ? 90000 : 12000 },
+    )
+    .toBe(true)
+  await page.reload()
+  await act('continue').click()
+  await expect(act('use')).toContainText('Mở cửa')
+  await act('bag').click()
+  await expect(page.locator('.list')).toContainText('Hạt · Dâu tây')
 })

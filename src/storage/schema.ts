@@ -46,7 +46,10 @@ export function validate(raw: unknown): Save {
     s.house.curtain ??= false
     for (const v of Object.values(s.decor)) if (v.item === 'planter') v.item = 'pot'
   }
-  checkShape(s, ref)
+  // Inventory expands with every new crop, fish, drink and reward.
+  // Require starter keys but validate every stack against the complete item registry below.
+  checkShape(s, { ...ref, bag: {} })
+  for (const id of Object.keys(ref.bag)) assert(Object.hasOwn(s.bag, id))
   assert(
     s.schemaVersion === 2 &&
       s.worldSeed === 727 &&

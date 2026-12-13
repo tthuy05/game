@@ -15,5 +15,5 @@ All tasks have priority P0. Run npm run check and npm run test:e2e at each miles
 |M07|M06|DONE|storage, album, quiet mode|schema, backup, reload, export and photo lifecycle|
 |M08|M07|DONE|UI, i18n|keyboard, bilingual controls, touch and resize tests|
 |M09|M08|DONE|art, scripts|8 hero views, benchmark scenes and resource checks|
-|M10|M09|IN_PROGRESS|workflows|root and subpath preview, CI, live smoke when authorized|
+|M10|M09|VERIFYING|workflows|root and subpath preview, CI, live smoke when authorized|
 |M11|M10|TODO|docs, release|full regression, licenses, gate 27 and remote audit|

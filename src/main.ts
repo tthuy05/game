@@ -67,6 +67,7 @@ class Game {
   page = 1
   simple = false
   sip = 0
+  stir = 0
   tackle: Tackle
   autoFish = false
   slot = 'mat'
@@ -86,6 +87,8 @@ class Game {
   seat = ''
   filter = 'all'
   target = ''
+  private catSpot = { id: 'cat', x: 0, z: 0, y: 2.02 }
+  private targets = [...spots, this.catSpot]
   toastUntil = 0
   lastAction = 0
   input: Input
@@ -489,7 +492,7 @@ class Game {
         )
         break
       case 'dialog':
-        html = this.panel('about', `<p>Little Cabin · 1.0.0-rc.1</p><p>${t('credits')}</p>`)
+        html = this.panel('about', `<p>Little Cabin · 1.0.0</p><p>${t('credits')}</p>`)
         break
       case 'photo': {
         ui.classList.remove('shade')
@@ -669,7 +672,7 @@ class Game {
     }
     if (mode === 'photo' && key === 'KeyF') return this.action('back')
     if (mode === 'photo' && key === 'KeyE') return this.action('take')
-    if (mode === 'fish' && key === 'KeyE') this.fish.reel()
+    if (mode === 'fish' && key === 'KeyE' && this.fish.phase === 'bite') return this.action('reel')
     if (key === 'Escape') {
       this.action('back')
       return
@@ -863,6 +866,7 @@ class Game {
         if (this.brew.next(this.s)) {
           this.reward('brew')
           this.view.life.steam = this.view.t + 21
+          this.stir = 1
           this.note(this.t(id) + ' +1')
           this.show('play')
         } else this.show('brew')
@@ -947,6 +951,7 @@ class Game {
   }
   start(save: Save) {
     this.s = save
+    this.stir = this.sip = 0
     this.s.clock.speed = this.prefs.timescale
     this.running = this.active = true
     this.seat = ''
@@ -963,12 +968,21 @@ class Game {
     this.input.place(save.player)
     this.show('play')
   }
+  focusSpot() {
+    this.catSpot.x = this.view.personal.cat.x
+    this.catSpot.z = this.view.personal.cat.z
+    return nearest(this.input.pose, this.targets, touch)
+  }
   use() {
+    const spot = this.focusSpot()
+    if (!spot) return
+    this.target = spot.id
     const id = this.target,
       h = this.s.house,
       p = this.input.pose,
       t = this.t
-    if (id) this.audio.effect(id)
+    const side = (spot.z - p.z) * Math.sin(p.yaw) - (spot.x - p.x) * Math.cos(p.yaw)
+    this.audio.effect(id, Math.max(-0.8, Math.min(0.8, side / 2.94)))
     if (id === 'desk') return this.action('decor')
     if (id === 'cat' || id === 'bowl') {
       this.view.personal.cat.care(this.s, id === 'bowl')
@@ -1071,12 +1085,7 @@ class Game {
         prompt = ui.querySelector<HTMLButtonElement>('.prompt')!
       const text = this.t('day') + ' ' + this.s.clock.day + ' · ' + timeText(this.s.clock.minute)
       if (clock.textContent !== text) clock.textContent = text
-      this.target =
-        nearest(
-          this.input.pose,
-          spots.concat({ id: 'cat', x: this.view.personal.cat.x, z: this.view.personal.cat.z, y: 2.02 }),
-          touch,
-        )?.id ?? ''
+      this.target = this.focusSpot()?.id ?? ''
       const id = this.target,
         h = this.s.house
       const act = id === 'door' && h.open ? 'shut' : id
@@ -1109,10 +1118,8 @@ class Game {
       const a = seats[this.seat].yaw
       this.input.pose.yaw = Math.max(a - 1.86, Math.min(a + 1.86, this.input.pose.yaw))
     }
-    const kettle = this.view.room.kettle
-    const tilt = this.brew.step === 2 ? Math.sin(Math.min(Math.PI, this.brew.elapsed * 2.1)) : 0
-    kettle.rotation.x = tilt * 0.89
-    kettle.position.y = 2.7 + tilt * 0.39
+    this.stir = this.reduce || this.brew.id ? 0 : Math.max(0, this.stir - dt)
+    this.view.room.pour(!this.reduce && this.brew.step === 2 ? this.brew.elapsed : 0, this.stir)
     if (this.sip > 0 && !this.reduce) {
       this.sip = Math.max(0, this.sip - dt)
       this.view.engine.camera.rotateX(0.043 * Math.sin(this.sip * 3.14))

@@ -32,3 +32,20 @@ it('moves between safe waypoints and bounds friendship', () => {
   expect(c.state).toBe('eat')
   expect(s.pet.node).toBe(5)
 })
+
+it('visits the porch, comes back inside and sleeps in rain', () => {
+  const s = newSave(),
+    c = new Cat()
+  s.player.x = 8
+  s.house.open = true
+  const visited = new Set<number>()
+  for (let i = 0; i < 60 * 32; i++) {
+    c.tick(s, s.player, 1 / 60)
+    visited.add(s.pet.node)
+  }
+  expect([...visited]).toEqual([0, 1, 2, 3, 4])
+  s.sky.rain = 1
+  for (let i = 0; i < 60 * 22; i++) c.tick(s, s.player, 1 / 60)
+  expect(s.pet.node).toBe(0)
+  expect(c.state).toBe('sleep')
+})
