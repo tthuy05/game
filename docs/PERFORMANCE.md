@@ -1,2 +1,39 @@
-# Performance
-Initial M02 preview at 1200 × 700 ran using Chromium and ANGLE D3D11 on NVIDIA GeForce RTX 3050 Laptop. The 19 sampled RAF intervals totalled 158 ms. RAF cadence alone does not measure GPU throughput. The engine separately caps rendered frames. Run the measured scene suite for release figures.
+# Frame timings
+
+Measured on 13 December 2026 on Windows with an Intel Core i5-12500H and NVIDIA GeForce RTX 3050 Laptop GPU. Chrome for Testing 160.0.8195.19 ran headless with WebGL2 through ANGLE D3D11. The renderer string in each log identifies the GPU. Both presets targeted 60 FPS with a 1920 × 1080 viewport at DPR 1.
+
+## Results for 64747e0
+
+Each row covers 30 seconds after warm-up. Median, p95 and p99 are frame intervals in milliseconds. Calls and triangles are the final sampled frame, including extra passes scheduled that frame. They vary with reflection and shadow cadence. G and T count geometry and texture resources reported by Three.js.
+
+| Preset | View | FPS | Median | p95 | p99 | Calls | Triangles | G | T |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Balanced | Sunset exterior | 60.10 | 16.8 | 19.6 | 20.5 | 373 | 502102 | 54 | 14 |
+| Balanced | Forest trail | 60.11 | 16.7 | 18.0 | 18.6 | 261 | 454827 | 54 | 14 |
+| Balanced | Cabin, night rain | 60.11 | 16.7 | 19.2 | 20.1 | 272 | 563706 | 58 | 14 |
+| Balanced | Lakeside | 59.83 | 16.7 | 18.7 | 19.6 | 189 | 305566 | 58 | 14 |
+| Balanced | Photo, coffee | 60.11 | 16.7 | 19.3 | 20.3 | 254 | 511703 | 59 | 14 |
+| High | Sunset exterior | 60.11 | 16.7 | 19.5 | 20.4 | 381 | 539613 | 54 | 14 |
+| High | Forest trail | 60.11 | 16.7 | 17.9 | 18.6 | 273 | 555631 | 54 | 14 |
+| High | Cabin, night rain | 60.11 | 16.7 | 18.5 | 19.2 | 515 | 1226996 | 58 | 14 |
+| High | Lakeside | 60.01 | 16.7 | 18.1 | 19.0 | 95 | 152784 | 58 | 14 |
+| High | Photo, coffee | 60.11 | 16.6 | 19.4 | 20.5 | 255 | 562713 | 59 | 14 |
+
+[Balanced samples](benchmarks/balanced.jsonl) · [High samples](benchmarks/high.jsonl)
+
+The largest sampled frame was the High interior at night. Both presets met the desktop frame pacing target here. The renderer uses instanced vegetation cells, distance tiers, a restricted shadow area and reduced-resolution reflections. Low caps the renderer at 30 FPS, renders at 67% scale, shortens draw distance and uses a sky reflection without a second camera pass. Menu and pause cap at 24 and 12 FPS. Hidden tabs skip simulation and rendering.
+
+## Method and limits
+
+Use the dev build to access the camera fixture. The script fixes seed 727, pose, time, weather and FOV. It discards the initial frames and a further 1.8 seconds, then measures intervals between completed JavaScript render submissions. Driver buffering, display cadence and browser scheduling affect these values. GPU execution time, memory in bytes, sustained thermal behaviour and native mobile performance remain unmeasured. The photo sample includes viewfinding and excludes JPEG encoding.
+
+Run `npm run dev -- --port 5193 --strictPort` in a separate terminal, then use PowerShell in the project directory.
+
+```powershell
+$env:OUTPUT = 'artifacts/balanced'
+$env:PRESET = 'balanced'
+node scripts/visual.mjs --bench
+$env:OUTPUT = 'artifacts/high'
+$env:PRESET = 'high'
+node scripts/visual.mjs --bench
+```

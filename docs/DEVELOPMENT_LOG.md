@@ -11,3 +11,4 @@
 2026-12-13T11:28:49.0595174Z · M07 · add photo album and quiet moments · npm run check and npm run test:e2e -- photo passed including image pixels and reload · Next M08 finish settings accessibility and mobile controls
 2026-12-13T11:30:57.9696394Z · M08 · add bilingual settings and touch checks · npm run check, three settings browser tests and Playwright shard discovery passed · Next M09 inspect eight camera presets and measure render intervals
 2026-12-13T11:36:01.9343637Z · M09 · refine lighting fire and forest details · 40 unit tests and 13 Chromium scenarios passed, inspected 8 views and menus, verified 18 asset families · Next M09 benchmark Balanced and High at 1080p
+2026-12-13T11:44:06.2108893Z · M09 · record 1080p frame timings · 64747e0 passed CI. 10 runs of 30 seconds at 1080p on RTX 3050 Laptop. Root preview audit passed pointer lock, reload, conflict, quota, context recovery and three restarts. · Next M10 verify subpath and publish via Pages
