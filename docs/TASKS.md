@@ -7,8 +7,8 @@ All tasks have priority P0. Run npm run check and npm run test:e2e at each miles
 |M01|M00|DONE|src/player, main|safe movement, pause, touch, drag and recovery smoke|
 |M02|M01|DONE|src/world, rendering, assets|forest, lake, paths, porch daylight screenshot and timing|
 |M03|M02|DONE|cabin, interactions, bag|walk in, use door, lights, seats, collect wood|
-|M04|M02|IN_PROGRESS|clock, atmosphere, audio|sleep rollover and five weather transitions|
-|M05-F|M03 M04|TODO|fishing|two spots and five fish, cancel and single catch tests|
+|M04|M02|DONE|clock, atmosphere, audio|sleep rollover and five weather transitions|
+|M05-F|M03 M04|IN_PROGRESS|fishing|two spots and five fish, cancel and single catch tests|
 |M05-G|M03 M04|TODO|garden|six crops from seed through watered growth to harvest|
 |M05-B|M03|TODO|brewing|three drinks, books, seating, fire and rollback tests|
 |M06|M05|TODO|decor, pet, journal|slot transactions, pet states, discoveries, 10 rewards|

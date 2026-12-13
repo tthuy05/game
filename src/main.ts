@@ -1,4 +1,6 @@
 import './style.css'
+import { Sound } from './audio'
+import { sleep, tick, blend, weather } from './game/time'
 import { Engine } from './engine'
 import { Input, type Mode } from './player'
 import { View } from './world/view'
@@ -22,6 +24,9 @@ function recovery() {
 const touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0
 class Game {
   s = newSave()
+  audio = new Sound()
+  walked = 0
+  fade = 0
   mode: Mode = 'boot'
   lang: Language = 'vi'
   active = false
@@ -43,10 +48,27 @@ class Game {
       'click',
       (e) => {
         const b = (e.target as Element).closest('button')
-        if (b?.dataset.act) this.action(b.dataset.act)
+        if (b?.dataset.act) {
+          void this.audio
+            .enable()
+            .then((ok) => {
+              if (!ok) this.note(this.t('silent'))
+            })
+            .catch(() => this.note(this.t('silent')))
+          this.audio.effect('ui')
+          this.action(b.dataset.act)
+        }
       },
       { signal: this.handlers.signal },
     )
+    if (import.meta.env.DEV) {
+      const q = new URLSearchParams(location.search)
+      const id = q.get('sky') ?? ''
+      if (Object.hasOwn(weather, id)) {
+        this.s.sky.id = id
+        blend(this.s, 50)
+      }
+    }
     this.show('menu')
     view.engine.start(
       (dt) => this.step(dt),
@@ -73,7 +95,7 @@ class Game {
     switch (mode) {
       case 'menu':
         ui.className = 'title'
-        html = `<article>${logo}<h1>Little Cabin</h1><div class="subtitle">A Quiet Place in the Woods</div><nav>${b('new', 'start', 'primary')}${b('continue', 'continue', '', !this.active)}${b('about')}</nav></article><footer><button data-act="lang">${this.lang === 'vi' ? 'VI / EN' : 'EN / VI'}</button></footer>`
+        html = `<article>${logo}<h1>Little Cabin</h1><div class="subtitle">A Quiet Place in the Woods</div><nav>${b('new', 'start', 'primary')}${b('continue', 'continue', '', !this.active)}${b('about')}</nav></article><footer><button data-act="lang">${this.lang === 'vi' ? 'VI / EN' : 'EN / VI'}</button>${b('sound', this.audio.muted ? 'mute' : 'sound', 'round')}</footer>`
         break
       case 'new':
         html = this.panel(
@@ -95,6 +117,9 @@ class Game {
         ui.className = 'playing'
         html = `<div class="bar">${b('stand')}</div>`
         break
+      case 'sleep':
+        html = this.panel('sleep', b('sleep', 'yes', 'primary'))
+        break
       case 'bag': {
         const cat = categories[this.filter as keyof typeof categories]
         html = this.panel(
@@ -114,6 +139,7 @@ class Game {
   }
   key(key: string) {
     const mode = this.mode
+    if (key === 'blur') this.audio.hush()
     if (key === 'blur' || key === 'unlock') {
       if (mode === 'play') this.show('pause')
       return
@@ -131,6 +157,16 @@ class Game {
   }
   action(cmd: string): void {
     switch (cmd) {
+      case 'sound':
+        this.audio.muted = !this.audio.muted
+        this.show(this.mode)
+        break
+      case 'sleep':
+        sleep(this.s)
+        this.show('play')
+        this.fade = 0.85
+        this.note(this.t('day') + ' ' + this.s.clock.day)
+        break
       case 'new':
         this.show('new')
         break
@@ -207,6 +243,12 @@ class Game {
       h = this.s.house,
       p = this.input.pose,
       t = this.t
+    if (id) this.audio.effect(id)
+    if (id === 'bed') return this.show('sleep')
+    if (id === 'radio') {
+      h.radio = (h.radio + 1) % 3
+      return this.note(t('radio') + ' · ' + (h.radio || t('off')))
+    }
     if (id === 'door') {
       if (Math.abs(p.z) < 0.39 || (p.z < 0 && Math.hypot(p.x + 0.77, p.z) < 1.81))
         return this.note(t('move'))
@@ -227,8 +269,14 @@ class Game {
   }
   step(dt: number) {
     this.input.step(dt)
+    this.walked += this.input.moved
+    if (this.mode === 'play' || this.mode === 'seat') tick(this.s, dt)
   }
   draw(dt: number) {
+    if (this.fade > 0) {
+      this.fade = Math.max(0, this.fade - dt)
+      canvas.style.opacity = String(1 - this.fade)
+    }
     if (performance.now() > this.toastUntil) toast.classList.remove('show')
     const menu = ['menu', 'new', 'dialog'].includes(this.mode)
     this.view.engine.cap = menu ? 24 : this.mode === 'pause' ? 12 : 60
@@ -242,8 +290,9 @@ class Game {
           this.input.pose,
           spots.filter(
             (a) =>
-              ['door', 'porch', 'lamp', 'woodpile', 'curtain', 'fire', 'camp'].includes(a.id) ||
-              seats[a.id],
+              ['door', 'porch', 'lamp', 'radio', 'bed', 'woodpile', 'curtain', 'fire', 'camp'].includes(
+                a.id,
+              ) || seats[a.id],
           ),
           touch,
         )?.id ?? ''
@@ -259,11 +308,15 @@ class Game {
       if (prompt.textContent !== title) prompt.textContent = title
     }
     this.view.draw(dt, this.s, this.input, menu, this.seat)
+    const camera = this.view.engine.camera.position
+    this.audio.mix(this.s, camera.x, camera.z, this.walked, !menu && this.mode !== 'pause')
+    this.walked = 0
     if (import.meta.env.DEV) canvas.dataset.position = JSON.stringify(this.input.pose)
   }
   stop() {
     this.handlers.abort()
     this.input.dispose()
+    this.audio.dispose()
     this.view.dispose()
   }
 }

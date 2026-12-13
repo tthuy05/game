@@ -2,3 +2,4 @@
 2026-12-13T11:06:11.8396289Z · M01 · add first person controls and collision · npm run check and npm run test:e2e passed · Next M02 build forest, lake and cabin
 2026-12-13T11:11:00.7107231Z · M02 · build forest trails cabin exterior and lake · npm run check and npm run test:e2e passed, inspected porch and exterior in Chromium · Next M03 furnish the cabin and register interaction anchors
 2026-12-13T11:15:02.3227209Z · M03 · furnish cabin and wire world interactions · npm run check and 3 browser tests passed including porch light and door · Next M04 connect the clock weather and audio
+2026-12-13T11:17:21.4362339Z · M04 · add weather day cycle and ambient audio · npm run check and npm run test:e2e passed · Next M05-F add fishing at the pier and bank

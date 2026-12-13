@@ -1,4 +1,15 @@
 const rows = `
+bed|Ngủ đến sáng|Sleep until morning
+sleep|Ngủ đến 06:30 ngày mai?|Sleep until 06:30 tomorrow?
+yes|Đồng ý|Confirm
+clear|Trời trong|Clear
+clouds|Có mây|Partly cloudy
+fog|Sương mù|Foggy
+drizzle|Mưa nhẹ|Light rain
+rain|Mưa lớn|Heavy rain
+sound|Âm thanh|Sound
+mute|Tắt âm thanh|Mute
+silent|Không mở được âm thanh. Dùng nút loa để thử lại.|Audio unavailable. Use the speaker to retry.
 start|Bắt đầu|New game
 resume|Tiếp tục|Resume
 continue|Chơi tiếp|Continue

@@ -1,3 +1,4 @@
+import { Life } from './life'
 import { Vector3 } from 'three'
 import { Materials } from './models'
 import { buildCabin } from './cabin'
@@ -16,6 +17,8 @@ export class View {
   room
   sky
   forest
+  life
+  seatEase = 0
   t = 0
   private target = new Vector3()
   constructor(
@@ -28,6 +31,7 @@ export class View {
     this.forest = new Forest(scene, this.m, this.world, seed)
     this.house = buildCabin(scene, this.m, this.world)
     this.room = furniture(scene, this.m, this.world)
+    this.life = new Life(scene, this.m)
     this.forest.quality(0.72)
     engine.renderer.toneMappingExposure = 1.14
   }
@@ -54,8 +58,9 @@ export class View {
     camera.rotation.set(pitch, Math.PI + yaw, 0, 'YXZ')
     if (seat) {
       const pos = seats[seat]
-      camera.position.lerp(this.target.set(pos.x, seatHeight(seat), pos.z), 1)
-    }
+      this.seatEase += (1 - this.seatEase) * speed
+      camera.position.lerp(this.target.set(pos.x, seatHeight(seat), pos.z), this.seatEase)
+    } else this.seatEase = 0
     if (menu) {
       camera.position.set(-8, 3.1, 12)
       camera.lookAt(-6, 3.8, 0.5)
@@ -69,6 +74,9 @@ export class View {
       }
     }
     const p = camera.position
+    this.life.update(s, this.t, p)
+    this.forest.terrainMat.roughness = 0.97 - s.sky.wet * 0.52
+    this.forest.terrainMat.color.setScalar(1 - s.sky.wet * 0.22)
     this.forest.update(this.t, p.x, p.z, s.sky.wind, 150)
     this.sky.update(this.t, menu ? 17.3 : s.clock.minute / 60, s.sky.cloud, s.sky.rain, s.sky.mist)
   }
