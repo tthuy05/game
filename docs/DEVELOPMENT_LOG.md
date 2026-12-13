@@ -9,3 +9,4 @@
 2026-12-13T11:23:46.4456006Z · M06 · add cabin decor cat and journal · npm run check and seven Chromium scenarios passed. Earlier M04 CI door scenario timed out on software WebGL, check newer Low runs · Next M07 implement storage photo and relaxation
 2026-12-13T11:25:37.6940724Z · M07 · save progress with backups and import checks · npm run check and two save browser tests passed · Next M07 add photo album and relaxation
 2026-12-13T11:28:49.0595174Z · M07 · add photo album and quiet moments · npm run check and npm run test:e2e -- photo passed including image pixels and reload · Next M08 finish settings accessibility and mobile controls
+2026-12-13T11:30:57.9696394Z · M08 · add bilingual settings and touch checks · npm run check, three settings browser tests and Playwright shard discovery passed · Next M09 inspect eight camera presets and measure render intervals

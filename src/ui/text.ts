@@ -129,6 +129,50 @@ freeze|Dừng thời gian|Freeze time
 ambientOnly|Chỉ nghe thiên nhiên|Ambience only
 master|Âm lượng|Volume
 reduce|Giảm chuyển động|Reduced motion
+settings|Cài đặt|Settings
+graphics|Đồ họa|Graphics
+controls|Điều khiển|Controls
+accessibility|Trợ năng|Accessibility
+preset|Chất lượng|Quality
+low|Thấp|Low
+balanced|Cân bằng|Balanced
+high|Cao|High
+ultra|Rất cao|Ultra
+print|Ảnh tĩnh|Photo
+scale|Tỉ lệ hiển thị|Render scale
+dpr|Giới hạn điểm ảnh|DPR limit
+shadows|Độ nét bóng|Shadow map
+density|Mật độ cây cỏ|Foliage
+range|Tầm nhìn|View distance
+effects|Hiệu chỉnh màu|Colour grade
+reflections|Phản chiếu hồ|Lake reflection
+cap|Giới hạn FPS|FPS cap
+muted|Tắt tiếng|Mute all
+music|Nhạc|Music
+ambience|Môi trường|Ambience
+sfx|Hiệu ứng|Effects
+ui|Giao diện|Interface
+lang|Ngôn ngữ|Language
+vi|Tiếng Việt|Tiếng Việt
+en|English|English
+sensitivity|Độ nhạy chuột|Mouse sensitivity
+touch|Độ nhạy cảm ứng|Touch sensitivity
+invert|Đảo trục dọc|Invert vertical
+speed|Tốc độ đi bộ|Walk speed
+sway|Nhịp bước camera|Head bob
+timescale|Tốc độ thời gian|Clock speed
+font|Cỡ chữ|Text size
+contrast|Tương phản cao|High contrast
+autoFish|Tự thu dây|Auto reel
+simple|Tự pha đồ uống|Simple brewing
+defaults|Khôi phục mặc định|Reset defaults
+help|Cách chơi|How to play
+full|Toàn màn hình|Full screen
+touchGuide|Kéo bên trái để đi, bên phải để nhìn. Chạm tên đồ vật để tương tác.|Drag left to walk and right to look. Tap a prompt to interact.
+keys|Shift đi nhanh · I túi đồ · J nhật ký · F máy ảnh · B trang trí · H ẩn giao diện. Bấm biểu tượng chuột để khóa con trỏ.|Shift to walk faster · I inventory · J journal · F camera · B decorate · H hide controls. Use the mouse icon to lock the pointer.
+route|Vườn nằm bên hông nhà, kho củi ở phía đối diện. Theo lối đất xuống hồ hoặc đi qua rừng sau nhà để lên đồi.|The garden is beside the cabin, across from the woodshed. Follow the path down to the lake or walk behind the cabin to reach the ridge.
+preferencesError|Không lưu được cài đặt trên thiết bị.|Settings cannot be saved on this device.
+controlsHint|Nhìn về phía đồ vật để tương tác. Chạm màn hình để hiện lại giao diện đã ẩn.|Look towards an object to interact. Tap the scene to restore hidden controls.
 start|Bắt đầu|New game
 resume|Tiếp tục|Resume
 continue|Chơi tiếp|Continue

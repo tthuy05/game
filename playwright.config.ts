@@ -4,8 +4,9 @@ const baseURL = remote || 'http://127.0.0.1:4173' + (process.env.BASE_PATH || '/
 export default defineConfig({
   testDir: 'tests/e2e',
   workers: 1,
-  timeout: 120000,
-  expect: { timeout: 30000 },
+  fullyParallel: true,
+  timeout: process.env.CI ? 300000 : 120000,
+  expect: { timeout: process.env.CI ? 90000 : 30000 },
   use: {
     baseURL,
     channel: process.env.CI ? undefined : 'chromium',

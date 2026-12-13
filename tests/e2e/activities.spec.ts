@@ -12,7 +12,7 @@ test('cast, reel and keep a fish', async ({ page }) => {
   await walk(page, '3,35,0,-0.45')
   await expect(act(page, 'use')).toContainText('Câu cá')
   await act(page, 'use').click()
-  await act(page, 'reel').click({ timeout: 55000 })
+  await act(page, 'reel').click({ timeout: process.env.CI ? 150000 : 55000 })
   await expect(page.locator('.activity')).toContainText('cm')
   await act(page, 'back').click()
   await act(page, 'bag').click()

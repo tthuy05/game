@@ -23,7 +23,8 @@ export class View {
   life
   garden
   personal
-  focus = ''
+  defaultPreset: 'low' | 'balanced' = 'balanced'
+  reduced = false
   seatEase = 0
   t = 0
   q: Quality = presets.balanced
@@ -50,7 +51,8 @@ export class View {
     this.personal = new Personal(scene, this.m, this.world)
     this.garden = new Garden(scene, this.m)
     this.life = new Life(scene, this.m)
-    this.quality(economical(engine.renderer.getContext()) ? presets.low : presets.balanced)
+    this.defaultPreset = economical(engine.renderer.getContext()) ? 'low' : 'balanced'
+    this.quality(presets[this.defaultPreset])
     engine.renderer.toneMappingExposure = 1.14
   }
   toggle(open: boolean) {
@@ -60,7 +62,7 @@ export class View {
     const { camera } = this.engine,
       { x, z, pitch, yaw } = input.pose
     const h = s.house
-    this.t += dt
+    this.t += dt * (this.reduced ? 0.37 : 1)
     const speed = 1 - Math.exp(-dt * 9)
     this.house.door.rotation.y += ((h.open ? 1.57 : 0) - this.house.door.rotation.y) * speed
     this.house.porch.intensity += ((h.porch ? 14 : 0) - this.house.porch.intensity) * speed
@@ -80,8 +82,13 @@ export class View {
       camera.position.lerp(this.target.set(pos.x, seatHeight(seat), pos.z), this.seatEase)
     } else this.seatEase = 0
     if (menu) {
-      camera.position.set(-8, 3.1, 12)
-      camera.lookAt(-6, 3.8, 0.5)
+      if (camera.aspect < 1.15) {
+        camera.position.set(-6, 3.7, 17)
+        camera.lookAt(-1, 0.3, 0)
+      } else {
+        camera.position.set(-8, 3.1, 12)
+        camera.lookAt(-6 * Math.min(1.31, camera.aspect / 1.65), 3.8, 0.5)
+      }
     }
     if (import.meta.env.DEV) {
       const test = new URLSearchParams(location.search).get('cam')

@@ -1,4 +1,14 @@
 import './style.css'
+import {
+  defaults,
+  validateSettings,
+  options,
+  bounds,
+  tabs,
+  settingsKey,
+  type Settings,
+} from './storage/settings'
+import { presets } from './rendering/quality'
 import { fields } from './ui/fields'
 import { skies } from './game/state'
 import { capture, filters, ObjectUrls } from './rendering/photo'
@@ -38,6 +48,9 @@ function recovery() {
 }
 const touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0
 class Game {
+  prefs = defaults()
+  tab = 'graphics'
+  stride = 0
   quiet?: Save
   quietTime = 'current'
   quietOnly = true
@@ -151,6 +164,32 @@ class Game {
       },
       { signal: this.handlers.signal },
     )
+    try {
+      this.prefs = validateSettings(
+        JSON.parse(localStorage.getItem(settingsKey) || 'null'),
+        this.baseSettings(),
+      )
+    } catch {
+      this.prefs = this.baseSettings()
+      this.note(this.t('preferencesError'))
+    }
+    this.applyPrefs(true, false)
+    window.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.code !== 'Tab' || !ui.querySelector('[role=dialog]')) return
+        const nodes = ui.querySelectorAll<HTMLElement>('button:enabled,input:not([hidden]),select')
+        if (!nodes.length) return
+        if (e.shiftKey && document.activeElement === nodes[0]) {
+          e.preventDefault()
+          nodes[nodes.length - 1].focus()
+        } else if (!e.shiftKey && document.activeElement === nodes[nodes.length - 1]) {
+          e.preventDefault()
+          nodes[0].focus()
+        }
+      },
+      { signal: this.handlers.signal },
+    )
     this.show('menu')
     view.engine.start(
       (dt) => this.step(dt),
@@ -158,10 +197,54 @@ class Game {
     )
   }
   t = (id: string) => label(id, this.lang)
+  baseSettings() {
+    return defaults(this.view.defaultPreset, matchMedia('(prefers-reduced-motion: reduce)').matches)
+  }
+  applyPrefs(graphics = false, write = true) {
+    const p = this.prefs
+    this.lang = p.lang
+    document.documentElement.lang = p.lang
+    this.input.speed = p.speed
+    this.input.sensitivity = p.sensitivity
+    this.input.touch = p.touch
+    this.input.invert = p.invert
+    this.autoFish = p.autoFish
+    this.simple = p.simple
+    this.reduce = p.reduce
+    this.fov = p.fov
+    this.s.clock.speed = p.timescale
+    if (graphics) this.view.quality({ ...p })
+    for (const k of Object.keys(this.audio.gains) as (keyof typeof this.audio.gains)[])
+      this.audio.gains[k] = p[k]
+    this.audio.muted = p.muted
+    const root = document.documentElement
+    root.style.fontSize = 100 * p.font + '%'
+    root.classList.toggle('contrast', p.contrast)
+    root.classList.toggle('reduce', p.reduce)
+    if (write)
+      try {
+        localStorage.setItem(settingsKey, JSON.stringify(p))
+      } catch {
+        this.note(this.t('preferencesError'))
+      }
+  }
   option(el: HTMLInputElement) {
     const k = el.name,
       v = el.value,
       n = Number(v)
+    if (this.mode === 'settings') {
+      const key = k as keyof Settings
+      if (!tabs[this.tab].includes(key)) return
+      const p = this.prefs
+      Object.assign(p, {
+        [key]: typeof p[key] === 'boolean' ? el.checked : typeof p[key] === 'number' ? n : v,
+      })
+      if (key === 'preset') Object.assign(p, presets[p.preset])
+      this.prefs = validateSettings(p, this.baseSettings())
+      this.applyPrefs(this.tab === 'graphics')
+      if (key === 'lang' || key === 'preset') this.show('settings')
+      return
+    }
     if (this.mode === 'photo') {
       if (k === 'grid') this.shot.grid = el.checked
       if (k === 'filter') this.shot.filter = v
@@ -185,7 +268,11 @@ class Game {
       if (k === 'freeze') q.clock.freeze = el.checked
       if (k === 'ambientOnly') this.quietOnly = el.checked
       if (k === 'master') this.audio.gains.master = n
-      if (k === 'reduce') this.reduce = el.checked
+      if (k === 'master' || k === 'reduce') {
+        if (k === 'reduce') this.prefs.reduce = el.checked
+        if (k === 'master') this.prefs.master = n
+        this.applyPrefs()
+      }
     }
   }
   sit() {
@@ -305,6 +392,8 @@ class Game {
     this.urls.clear()
     this.mode = mode
     this.input.unlock()
+    if (mode === 'play' && this.prefs.lock && !touch && navigator.userActivation?.isActive)
+      this.input.lock()
     const b = this.btn,
       t = this.t
     let html = ''
@@ -314,8 +403,32 @@ class Game {
     switch (mode) {
       case 'menu':
         ui.className = 'title'
-        html = `<article>${logo}<h1>Little Cabin</h1><div class="subtitle">A Quiet Place in the Woods</div><nav>${b('new', 'start', 'primary')}${b('continue', 'continue', '', !this.active)}${b('about')}</nav>${this.failure ? '<small>' + t(this.failure) + '</small>' : ''}</article><footer><button data-act="lang">${this.lang === 'vi' ? 'VI / EN' : 'EN / VI'}</button>${b('sound', this.audio.muted ? 'mute' : 'sound', 'round')}${b('data')}</footer>`
+        html = `<article>${logo}<h1>Little Cabin</h1><div class="subtitle">A Quiet Place in the Woods</div><nav>${b('new', 'start', 'primary')}${b('continue', 'continue', '', !this.active)}${b('settings')}${b('about')}</nav>${this.failure ? '<small>' + t(this.failure) + '</small>' : ''}</article><footer><button data-act="lang">${this.lang === 'vi' ? 'VI / EN' : 'EN / VI'}</button>${b('sound', this.audio.muted ? 'mute' : 'sound', 'round')}${b('data')}${document.fullscreenEnabled ? b('full', 'full', 'round') : ''}</footer>`
         break
+      case 'help':
+        html = this.panel(
+          'help',
+          `<p>${t(touch ? 'touchGuide' : 'guide')}</p><p>${t(touch ? 'controlsHint' : 'keys')}</p><p>${t('hints')}</p><p>${t('route')}</p><p>${t('findSeeds')}</p>`,
+        )
+        break
+      case 'settings': {
+        const p = this.prefs
+        html = this.panel(
+          'settings',
+          `<div class="row">${Object.keys(tabs)
+            .map((key) => b('tab:' + key, key, this.tab === key ? 'chosen' : ''))
+            .join('')}</div>${tabs[this.tab]
+            .map((key) => {
+              const v = p[key]
+              if (options[key]) return select(key, String(v), options[key]!)
+              if (typeof v === 'boolean') return check(key, v)
+              const [lo, hi, step] = bounds[key] ?? [0, 1, 0.01]
+              return range(key, Number(v), lo, hi, step)
+            })
+            .join('')}${b('defaults')}`,
+        )
+        break
+      }
       case 'data':
         html = this.panel(
           'data',
@@ -375,7 +488,7 @@ class Game {
       }
       case 'play':
         ui.className = 'playing'
-        html = `<div class="clock">${icon('sun')}<span id="clock"></span></div><div class="bar">${!touch ? b('lock', 'lock', 'round') : ''}${b('bag', 'bag', 'round')}${b('journal', 'journal', 'round')}${b('photo', 'photo', 'round')}${b('pause', 'pause', 'round')}</div><i class="aim"></i><button class="prompt" data-act="use" hidden></button>${touch ? '<div class="stick"></div>' : ''}${this.s.tutorial ? '<aside>' + t('guide') + b('skip') + '</aside>' : ''}`
+        html = `<div class="clock">${icon('sun')}<span id="clock"></span></div><div class="bar">${!touch ? b('lock', 'lock', 'round') : ''}${b('bag', 'bag', 'round')}${b('journal', 'journal', 'round')}${b('photo', 'photo', 'round')}${b('pause', 'pause', 'round')}</div><i class="aim"></i><button class="prompt" data-act="use" hidden></button>${touch ? '<div class="stick"></div>' : ''}${this.s.tutorial ? '<aside><span>' + t(touch ? 'touchGuide' : 'guide') + '</span>' + b('help') + b('skip') + '</aside>' : ''}`
         break
       case 'pause':
         html = this.panel(
@@ -386,6 +499,8 @@ class Game {
             b('decor') +
             b('relax') +
             b('album') +
+            b('settings') +
+            b('help') +
             b('home') +
             b('save') +
             b('data') +
@@ -501,6 +616,7 @@ class Game {
   }
   key(key: string) {
     const mode = this.mode
+    if (key === 'drag') this.note(this.t('drag'))
     if (key === 'blur') this.audio.hush()
     if (key === 'blur' || key === 'unlock') {
       if (mode === 'play') this.show('pause')
@@ -532,6 +648,22 @@ class Game {
     if (/^(use|place|remove|resetDecor|sleep|next|release|stand|home|skip|sow:.*|sip:.*)$/.test(cmd))
       this.dirty()
     switch (cmd) {
+      case 'full':
+        void (
+          document.fullscreenElement
+            ? document.exitFullscreen()
+            : document.documentElement.requestFullscreen()
+        ).catch(() => this.note(this.t('error')))
+        break
+      case 'settings':
+      case 'help':
+        this.show(cmd)
+        break
+      case 'defaults':
+        this.prefs = this.baseSettings()
+        this.applyPrefs(true)
+        this.show('settings')
+        break
       case 'photo':
         this.snapshot()
         this.show('photo')
@@ -627,7 +759,8 @@ class Game {
         this.show('decor')
         break
       case 'sound':
-        this.audio.muted = !this.audio.muted
+        this.prefs.muted = !this.prefs.muted
+        this.applyPrefs()
         this.show(this.mode)
         break
       case 'sleep':
@@ -641,7 +774,8 @@ class Game {
         this.show('new')
         break
       case 'lang':
-        this.lang = this.lang === 'vi' ? 'en' : 'vi'
+        this.prefs.lang = this.lang === 'vi' ? 'en' : 'vi'
+        this.applyPrefs()
         this.show('menu')
         break
       case 'about':
@@ -702,6 +836,7 @@ class Game {
         this.show('play')
         break
       case 'back':
+        if (this.mode === 'settings') return this.show(this.running ? 'pause' : 'menu')
         if (this.mode === 'album') return this.show(this.albumReturn)
         if (this.mode === 'photo' || this.mode === 'relax') {
           this.quiet = undefined
@@ -731,6 +866,10 @@ class Game {
         }
         break
       default:
+        if (cmd.startsWith('tab:')) {
+          this.tab = cmd.slice(4)
+          this.show('settings')
+        }
         if (cmd.startsWith('view:')) {
           this.selected = Number(cmd.slice(5))
           this.show('album')
@@ -767,6 +906,7 @@ class Game {
   }
   start(save: Save) {
     this.s = save
+    this.s.clock.speed = this.prefs.timescale
     this.running = this.active = true
     this.seat = ''
     this.view.personal.cat.reset(save)
@@ -883,7 +1023,7 @@ class Game {
       canvas.style.opacity = String(1 - this.fade)
     }
     if (performance.now() > this.toastUntil) toast.classList.remove('show')
-    const menu = ['menu', 'new', 'dialog'].includes(this.mode)
+    const menu = !this.running
     this.view.engine.cap = menu ? 24 : this.mode === 'pause' ? 12 : this.view.q.cap
     if (this.mode === 'play') {
       const clock = ui.querySelector('#clock')!,
@@ -918,12 +1058,21 @@ class Game {
           : this.t(act) + suffix)
       if (prompt.textContent !== title) prompt.textContent = title
     }
+    this.view.reduced = this.reduce
     this.view.draw(dt, this.quiet ?? this.s, this.input, menu, this.seat)
+    if (!this.reduce && this.prefs.sway && this.mode === 'play') {
+      this.stride += this.walked * 6
+      this.view.engine.camera.position.y += 0.019 * Math.sin(this.stride)
+    }
+    if (this.seat) {
+      const a = seats[this.seat].yaw
+      this.input.pose.yaw = Math.max(a - 1.86, Math.min(a + 1.86, this.input.pose.yaw))
+    }
     const kettle = this.view.room.kettle
     const tilt = this.brew.step === 2 ? Math.sin(Math.min(Math.PI, this.brew.elapsed * 2.1)) : 0
     kettle.rotation.x = tilt * 0.89
     kettle.position.y = 2.7 + tilt * 0.39
-    if (this.sip > 0) {
+    if (this.sip > 0 && !this.reduce) {
       this.sip = Math.max(0, this.sip - dt)
       this.view.engine.camera.rotateX(0.043 * Math.sin(this.sip * 3.14))
     }

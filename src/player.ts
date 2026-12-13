@@ -19,6 +19,7 @@ export type Mode =
   | 'photo'
   | 'relax'
   | 'settings'
+  | 'help'
   | 'album'
   | 'dialog'
   | 'error'
@@ -64,7 +65,10 @@ export class Input {
           e.target.matches('input,select,textarea,[contenteditable]')
         )
           return
-        if (free() && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code))
+        if (
+          (free() && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) ||
+          (e.code === 'Tab' && mode() === 'play')
+        )
           e.preventDefault()
         this.keys.add(e.code)
         if (!e.repeat) action(e.code)
