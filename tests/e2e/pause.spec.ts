@@ -1,0 +1,15 @@
+import { test, expect } from '@playwright/test'
+test('movement, drag and pause', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Bắt đầu' }).click()
+  await page.keyboard.down('w')
+  await page.mouse.move(300, 200)
+  await page.mouse.down()
+  await page.mouse.move(420, 230, { steps: 5 })
+  await page.mouse.up()
+  await page.keyboard.up('w')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: 'Tiếp tục' })).toBeVisible()
+  await page.getByRole('button', { name: 'Tiếp tục' }).click()
+  await expect(page.getByRole('button', { name: 'Tiếp tục' })).toHaveCount(0)
+})
