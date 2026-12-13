@@ -85,6 +85,19 @@ near|Đến gần căn nhà để trang trí.|Approach the cabin to decorate.
 reward|Quà mới|New gift
 hints|Mở cửa, ghé bến, gieo hạt, pha trà hoặc ngồi nghỉ.|Open the door, visit the pier, sow a seed, brew tea or take a seat.
 findSeeds|Mở cửa và ghé bến để tìm hạt giống mới.|Open the door and visit the pier to find new seeds.
+save|Lưu ngay|Save now
+saved|Đã lưu trên thiết bị|Saved on this device
+data|Dữ liệu|Save data
+export|Xuất tệp lưu|Export save
+import|Nhập tệp lưu|Import save
+reset|Xóa tiến trình|Reset progress
+resetConfirm|Xóa tiến trình và bản dự phòng? Ảnh và cài đặt vẫn được giữ.|Delete progress and its backup? Your settings and photos will be kept.
+overwrite|Thay thế tiến trình hiện tại?|Replace your current progress?
+memory|Chưa lưu được trên thiết bị. Hãy xuất tệp trước khi tải lại.|Cannot save on this device. Export your progress before reloading.
+conflict|Tab khác đã lưu. Hãy xuất tiến trình rồi tải lại.|Another tab saved first. Export this session and reload.
+badSave|Không đọc được tệp lưu. Kiểm tra phiên bản và nội dung tệp.|Cannot read the save. Check its version and contents.
+restore|Phục hồi bản dự phòng|Restore backup
+raw|Xuất dữ liệu gốc|Export original data
 start|Bắt đầu|New game
 resume|Tiếp tục|Resume
 continue|Chơi tiếp|Continue

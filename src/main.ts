@@ -1,4 +1,6 @@
 import './style.css'
+import { Store, download, Debounce } from './storage/store'
+import { maxBytes, parseSave } from './storage/schema'
 import { slots, award, arrange, resetDecor, canPlace, discover } from './game/progress'
 import { styles, type Decoration } from './game/state'
 import { escapeHtml } from './ui/text'
@@ -48,6 +50,11 @@ class Game {
   mode: Mode = 'boot'
   lang: Language = 'vi'
   active = false
+  running = false
+  failure = ''
+  saveTimer = 0
+  pending = new Debounce()
+  saving = false
   seat = ''
   filter = 'all'
   target = ''
@@ -55,7 +62,23 @@ class Game {
   lastAction = 0
   input: Input
   handlers = new AbortController()
-  constructor(public view: View) {
+  constructor(
+    public view: View,
+    public store: Store,
+    loaded?: Save,
+  ) {
+    if (loaded) {
+      this.s = loaded
+      this.active = true
+    }
+    this.failure = !store.db ? 'memory' : store.corrupt ? 'badSave' : ''
+    document.addEventListener(
+      'visibilitychange',
+      () => {
+        if (document.hidden && this.running) void this.persist()
+      },
+      { signal: this.handlers.signal },
+    )
     this.tackle = new Tackle(view.engine.scene, view.m)
     this.input = new Input(
       canvas,
@@ -103,11 +126,59 @@ class Game {
     )
   }
   t = (id: string) => label(id, this.lang)
+  snapshot() {
+    if (this.running && !this.seat && !['photo', 'relax'].includes(this.mode))
+      this.s.player = { ...this.input.pose }
+    this.s.updatedAt = new Date().toISOString()
+    return this.s
+  }
+  dirty() {
+    if (this.running && !this.failure) this.pending.queue(() => void this.persist())
+  }
+  async persist(manual = false) {
+    this.pending.cancel()
+    this.saveTimer = 0
+    if (!this.active) return
+    try {
+      await this.store.save(this.snapshot())
+      this.failure = ''
+      if (manual) this.note(this.t('saved'))
+    } catch {
+      this.failure = this.store.conflict ? 'conflict' : 'memory'
+      this.note(this.t(this.failure))
+    }
+  }
+  async reset() {
+    if (!confirm(this.t('resetConfirm'))) return
+    this.pending.cancel()
+    try {
+      await this.store.save()
+      this.active = this.running = false
+      this.failure = ''
+      this.s = newSave()
+      this.view.personal.sync(this.s)
+      this.show('menu')
+    } catch {
+      this.note(this.t(this.store.conflict ? 'conflict' : 'memory'))
+    }
+  }
+  async import(file: File) {
+    try {
+      if (file.size > maxBytes) throw Error('size')
+      const loaded = parseSave(await file.text())
+      if (!confirm(this.t('overwrite'))) return
+      this.start(loaded)
+      await this.persist(true)
+    } catch {
+      this.note(this.t('badSave'))
+    }
+  }
   reward(id: string) {
     const item = award(this.s, id)
     if (item) {
       this.note(this.t('reward') + ' · ' + this.t(item))
       this.audio.effect('reward')
+      this.dirty()
     }
   }
   decorate(key: string) {
@@ -135,7 +206,19 @@ class Game {
     switch (mode) {
       case 'menu':
         ui.className = 'title'
-        html = `<article>${logo}<h1>Little Cabin</h1><div class="subtitle">A Quiet Place in the Woods</div><nav>${b('new', 'start', 'primary')}${b('continue', 'continue', '', !this.active)}${b('about')}</nav></article><footer><button data-act="lang">${this.lang === 'vi' ? 'VI / EN' : 'EN / VI'}</button>${b('sound', this.audio.muted ? 'mute' : 'sound', 'round')}</footer>`
+        html = `<article>${logo}<h1>Little Cabin</h1><div class="subtitle">A Quiet Place in the Woods</div><nav>${b('new', 'start', 'primary')}${b('continue', 'continue', '', !this.active)}${b('about')}</nav>${this.failure ? '<small>' + t(this.failure) + '</small>' : ''}</article><footer><button data-act="lang">${this.lang === 'vi' ? 'VI / EN' : 'EN / VI'}</button>${b('sound', this.audio.muted ? 'mute' : 'sound', 'round')}${b('data')}</footer>`
+        break
+      case 'data':
+        html = this.panel(
+          'data',
+          (this.failure ? '<p>' + t(this.failure) + '</p>' : '') +
+            (this.store.backup ? b('restore') : '') +
+            (this.store.corrupt ? b('raw') : '') +
+            (this.active ? b('export') : '') +
+            b('import') +
+            '<input type="file" accept="application/json,.json" hidden>' +
+            (this.active || this.store.corrupt ? b('reset') : ''),
+        )
         break
       case 'new':
         html = this.panel(
@@ -153,7 +236,14 @@ class Game {
       case 'pause':
         html = this.panel(
           'pause',
-          b('resume', 'resume', 'primary') + b('bag') + b('journal') + b('decor') + b('home') + b('menu'),
+          b('resume', 'resume', 'primary') +
+            b('bag') +
+            b('journal') +
+            b('decor') +
+            b('home') +
+            b('save') +
+            b('data') +
+            b('menu'),
         )
         break
       case 'seat':
@@ -255,6 +345,12 @@ class Game {
       }
     }
     ui.innerHTML = html
+    const file = ui.querySelector<HTMLInputElement>('input[type=file]')
+    if (file)
+      file.onchange = () => {
+        if (file.files?.[0]) void this.import(file.files[0])
+        file.value = ''
+      }
     if (ui.classList.contains('shade')) ui.querySelector<HTMLElement>('input,button:not(.round)')?.focus()
   }
   key(key: string) {
@@ -279,7 +375,38 @@ class Game {
     else if (mode === 'seat' && key === 'KeyE') this.action('stand')
   }
   action(cmd: string): void {
+    if (this.saving) return
+    if (/^(use|place|remove|resetDecor|sleep|next|release|stand|home|skip|sow:.*|sip:.*)$/.test(cmd))
+      this.dirty()
     switch (cmd) {
+      case 'data':
+        this.show('data')
+        break
+      case 'save':
+        void this.persist(true)
+        break
+      case 'reset':
+        void this.reset()
+        break
+      case 'raw':
+      case 'export':
+        if (confirm(this.t(cmd) + '?'))
+          download(
+            new Blob([JSON.stringify(cmd === 'raw' ? this.store.raw : this.snapshot())], {
+              type: 'application/json',
+            }),
+            'little-cabin.json',
+          )
+        break
+      case 'restore':
+        if (this.store.backup && confirm(this.t('overwrite'))) {
+          this.start(this.store.backup)
+          void this.persist(true)
+        }
+        break
+      case 'import':
+        ui.querySelector<HTMLInputElement>('input[type=file]')?.click()
+        break
       case 'journal':
         this.show('journal')
         break
@@ -337,7 +464,9 @@ class Game {
         this.show('dialog')
         break
       case 'enter':
+        if ((this.active || this.store.corrupt) && !confirm(this.t('overwrite'))) return
         this.start(newSave(ui.querySelector('input')!.value))
+        void this.persist()
         break
       case 'continue':
         this.start(this.s)
@@ -354,8 +483,12 @@ class Game {
         this.show(cmd)
         break
       case 'menu':
-        this.s.player = { ...this.input.pose }
-        this.show('menu')
+        this.saving = true
+        void this.persist().then(() => {
+          this.saving = false
+          this.running = false
+          this.show('menu')
+        })
         break
       case 'resume':
         this.show('play')
@@ -385,6 +518,7 @@ class Game {
         this.show('play')
         break
       case 'back':
+        if (this.mode === 'data') return this.show(this.running ? 'pause' : 'menu')
         if (this.mode === 'brew') this.brew.cancel()
         if (this.mode === 'fish') this.fish.cancel()
         if (this.mode === 'menu') return
@@ -437,7 +571,7 @@ class Game {
   }
   start(save: Save) {
     this.s = save
-    this.active = true
+    this.running = this.active = true
     this.seat = ''
     this.view.personal.cat.reset(save)
     this.view.personal.sync(save)
@@ -524,11 +658,16 @@ class Game {
       const prev = this.fish.phase
       this.fish.step(this.s, dt, this.autoFish)
       if (prev !== this.fish.phase) {
-        if (this.fish.phase === 'result') this.reward('catch')
+        if (this.fish.phase === 'result') {
+          this.reward('catch')
+          this.dirty()
+        }
         if (this.fish.phase === 'bite') this.audio.effect('bite')
         this.show(this.fish.phase === 'idle' ? 'play' : 'fish')
       }
     }
+    if (this.running && this.mode === 'play' && !this.failure && (this.saveTimer += dt) > 32)
+      void this.persist()
     this.input.step(dt)
     if (this.mode === 'play') {
       this.view.personal.cat.tick(this.s, this.input.pose, dt)
@@ -606,6 +745,8 @@ class Game {
     if (import.meta.env.DEV) canvas.dataset.position = JSON.stringify(this.input.pose)
   }
   stop() {
+    this.pending.cancel()
+    this.store.close()
     this.handlers.abort()
     this.input.dispose()
     this.audio.dispose()
@@ -625,7 +766,15 @@ async function boot() {
     await progress(2)
     await engine.renderer.compileAsync(engine.scene, engine.camera)
     await progress(3)
-    game = new Game(view)
+    const store = new Store()
+    let loaded: Save | undefined
+    try {
+      loaded = await store.open()
+    } catch {
+      store.close()
+      store.db = undefined
+    }
+    game = new Game(view, store, loaded)
   } catch (error) {
     console.error(error)
     recovery()

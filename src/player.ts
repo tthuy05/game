@@ -13,6 +13,7 @@ export type Mode =
   | 'brew'
   | 'read'
   | 'garden'
+  | 'data'
   | 'seat'
   | 'sleep'
   | 'photo'
