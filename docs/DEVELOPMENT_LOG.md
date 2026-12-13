@@ -8,3 +8,4 @@
 2026-12-13T11:21:14.7362512Z · M05-B · add brewing reading and quality presets · npm run check and npm run test:e2e -- -g brew passed · Next M06 implement decor cat and journal
 2026-12-13T11:23:46.4456006Z · M06 · add cabin decor cat and journal · npm run check and seven Chromium scenarios passed. Earlier M04 CI door scenario timed out on software WebGL, check newer Low runs · Next M07 implement storage photo and relaxation
 2026-12-13T11:25:37.6940724Z · M07 · save progress with backups and import checks · npm run check and two save browser tests passed · Next M07 add photo album and relaxation
+2026-12-13T11:28:49.0595174Z · M07 · add photo album and quiet moments · npm run check and npm run test:e2e -- photo passed including image pixels and reload · Next M08 finish settings accessibility and mobile controls

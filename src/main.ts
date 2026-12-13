@@ -1,4 +1,8 @@
 import './style.css'
+import { fields } from './ui/fields'
+import { skies } from './game/state'
+import { capture, filters, ObjectUrls } from './rendering/photo'
+import type { Photo } from './storage/store'
 import { Store, download, Debounce } from './storage/store'
 import { maxBytes, parseSave } from './storage/schema'
 import { slots, award, arrange, resetDecor, canPlace, discover } from './game/progress'
@@ -34,6 +38,17 @@ function recovery() {
 }
 const touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0
 class Game {
+  quiet?: Save
+  quietTime = 'current'
+  quietOnly = true
+  reduce = false
+  fov = 69
+  photos: Photo[] = []
+  albumReturn: Mode = 'pause'
+  selected = -1
+  urls = new ObjectUrls()
+  snapping = false
+  shot = { fov: 60, exposure: 1.14, filter: 'natural', grid: false }
   fish = new Fishing()
   brew = new Brew()
   page = 1
@@ -79,6 +94,13 @@ class Game {
       },
       { signal: this.handlers.signal },
     )
+    canvas.addEventListener(
+      'pointerdown',
+      () => {
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+      },
+      { signal: this.handlers.signal },
+    )
     this.tackle = new Tackle(view.engine.scene, view.m)
     this.input = new Input(
       canvas,
@@ -119,6 +141,16 @@ class Game {
         blend(this.s, 50)
       }
     }
+    ui.addEventListener('input', (e) => this.option(e.target as HTMLInputElement), {
+      signal: this.handlers.signal,
+    })
+    canvas.addEventListener(
+      'pointerup',
+      () => {
+        if (touch) ui.classList.remove('hidden')
+      },
+      { signal: this.handlers.signal },
+    )
     this.show('menu')
     view.engine.start(
       (dt) => this.step(dt),
@@ -126,8 +158,81 @@ class Game {
     )
   }
   t = (id: string) => label(id, this.lang)
+  option(el: HTMLInputElement) {
+    const k = el.name,
+      v = el.value,
+      n = Number(v)
+    if (this.mode === 'photo') {
+      if (k === 'grid') this.shot.grid = el.checked
+      if (k === 'filter') this.shot.filter = v
+      if (k === 'fov' || k === 'exposure') this.shot[k] = n
+      this.lens()
+    }
+    if (this.mode === 'relax' && this.quiet) {
+      const q = this.quiet
+      if (k === 'seat') {
+        this.seat = v
+        this.sit()
+        this.fade = 0.67
+      }
+      if (k === 'time') {
+        this.quietTime = v
+        q.clock.minute =
+          ({ morning: 390, sunset: 1072, night: 1350 } as Record<string, number>)[v] ??
+          this.s.clock.minute
+      }
+      if (k === 'weather') q.sky.id = v
+      if (k === 'freeze') q.clock.freeze = el.checked
+      if (k === 'ambientOnly') this.quietOnly = el.checked
+      if (k === 'master') this.audio.gains.master = n
+      if (k === 'reduce') this.reduce = el.checked
+    }
+  }
+  sit() {
+    const p = seats[this.seat]
+    this.input.pose.yaw = p.yaw
+    this.input.pose.pitch = p.pitch
+    this.view.seatEase = 1
+  }
+  lens() {
+    const e = this.view.engine,
+      on = this.mode === 'photo'
+    e.camera.fov = on ? this.shot.fov : this.fov
+    e.camera.updateProjectionMatrix()
+    e.renderer.toneMappingExposure = on ? this.shot.exposure : 1.14
+    canvas.style.filter = on ? filters[this.shot.filter] : ''
+    ui.classList.toggle('grid', on && this.shot.grid)
+  }
+  async take() {
+    if (this.snapping) return
+    this.snapping = true
+    try {
+      const photo = await capture(this.view.engine, this.s, this.shot.filter)
+      await this.store.change(photo)
+      if (!this.s.journal.moments.includes(photo.spot)) this.s.journal.moments.push(photo.spot)
+      this.reward('photo')
+      this.dirty()
+      this.note(this.t('photoSaved'))
+      this.audio.effect('shutter')
+    } catch {
+      this.note(this.t('photoError'))
+    } finally {
+      this.snapping = false
+    }
+  }
+  async album(remove = false) {
+    try {
+      if (this.mode !== 'album') this.albumReturn = this.mode
+      if (remove && confirm(this.t('sure'))) await this.store.change(this.photos[this.selected].id)
+      this.photos = await this.store.photos()
+      this.selected = -1
+      this.show('album')
+    } catch {
+      this.note(this.t('photoError'))
+    }
+  }
   snapshot() {
-    if (this.running && !this.seat && !['photo', 'relax'].includes(this.mode))
+    if (this.running && !this.seat && !['photo', 'relax', 'album'].includes(this.mode))
       this.s.player = { ...this.input.pose }
     this.s.updatedAt = new Date().toISOString()
     return this.s
@@ -197,12 +302,15 @@ class Game {
     `<section role="dialog" aria-modal="true" aria-label="${this.t(title)}"><header><h2>${this.t(title)}</h2>${this.btn('back', 'close', 'round')}</header>${body}</section>`
   show(mode: Mode) {
     if (this.mode === 'decor' && mode !== 'decor') this.view.personal.sync(this.s)
+    this.urls.clear()
     this.mode = mode
     this.input.unlock()
     const b = this.btn,
       t = this.t
     let html = ''
     ui.className = 'shade'
+    this.lens()
+    const { range, check, select } = fields(t)
     switch (mode) {
       case 'menu':
         ui.className = 'title'
@@ -229,9 +337,45 @@ class Game {
       case 'dialog':
         html = this.panel('about', `<p>Little Cabin · 1.0.0-rc.1</p><p>${t('credits')}</p>`)
         break
+      case 'photo': {
+        ui.classList.remove('shade')
+        ui.classList.add('camera')
+        const a = this.shot
+        html = `<section><header><h2>${t('photo')}</h2>${b('back', 'close', 'round')}</header>${range('fov', a.fov, 30, 90, 1)}${range('exposure', a.exposure, 0.65, 1.65, 0.05)}${select('filter', a.filter, Object.keys(filters))}${check('grid', a.grid)}${b('hide')}</section><div class="activity">${b('take', 'take', 'primary')}${b('album')}</div>`
+        break
+      }
+      case 'album': {
+        const p = this.photos[this.selected]
+        const metadata = (f: Photo) =>
+          t('day') +
+          ' ' +
+          f.day +
+          ' · ' +
+          f.time +
+          ' · ' +
+          t(f.sky) +
+          ' · ' +
+          t(f.spot) +
+          ' · ' +
+          new Date(f.date).toLocaleDateString(this.lang)
+        html = this.panel(
+          'album',
+          p
+            ? `<img src="${this.urls.add(p.image)}" alt="${metadata(p)}"><small>${metadata(p)}</small><div class="row">${b('download')}${b('delete')}${b('album', 'back')}</div>`
+            : `<strong>${this.photos.length} / 36</strong><div class="album">${this.photos.map((f, i) => `<button data-act="view:${i}"><img src="${this.urls.add(f.thumb)}" alt="${metadata(f)}"><small>${metadata(f)}</small></button>`).join('') || t('empty')}</div>`,
+        )
+        ui.classList.add('gallery')
+        break
+      }
+      case 'relax': {
+        ui.className = 'camera'
+        const q = this.quiet!
+        html = `<section><header><h2>${t('relax')}</h2>${b('back', 'close', 'round')}</header><small>${t('preview')}</small>${select('seat', this.seat, Object.keys(seats))}${select('time', this.quietTime, ['current', 'morning', 'sunset', 'night'])}${select('weather', q.sky.id, skies)}${check('freeze', q.clock.freeze)}${check('ambientOnly', this.quietOnly)}${range('master', this.audio.gains.master, 0, 1, 0.01)}${check('reduce', this.reduce)}${b('hide')}</section>`
+        break
+      }
       case 'play':
         ui.className = 'playing'
-        html = `<div class="clock">${icon('sun')}<span id="clock"></span></div><div class="bar">${!touch ? b('lock', 'lock', 'round') : ''}${b('bag', 'bag', 'round')}${b('journal', 'journal', 'round')}${b('pause', 'pause', 'round')}</div><i class="aim"></i><button class="prompt" data-act="use" hidden></button>${touch ? '<div class="stick"></div>' : ''}${this.s.tutorial ? '<aside>' + t('guide') + b('skip') + '</aside>' : ''}`
+        html = `<div class="clock">${icon('sun')}<span id="clock"></span></div><div class="bar">${!touch ? b('lock', 'lock', 'round') : ''}${b('bag', 'bag', 'round')}${b('journal', 'journal', 'round')}${b('photo', 'photo', 'round')}${b('pause', 'pause', 'round')}</div><i class="aim"></i><button class="prompt" data-act="use" hidden></button>${touch ? '<div class="stick"></div>' : ''}${this.s.tutorial ? '<aside>' + t('guide') + b('skip') + '</aside>' : ''}`
         break
       case 'pause':
         html = this.panel(
@@ -240,6 +384,8 @@ class Game {
             b('bag') +
             b('journal') +
             b('decor') +
+            b('relax') +
+            b('album') +
             b('home') +
             b('save') +
             b('data') +
@@ -326,7 +472,7 @@ class Game {
           `<h3>${t(id)}</h3><div>${ids.map((v) => t(v) + (id === 'fish' ? ' · ' + j.fish[v] + ' cm' : '')).join(' • ') || t('empty')}</div>`
         html = this.panel(
           'journal',
-          `<strong>${escapeHtml(this.s.pet.name)} ♡ ${this.s.pet.friendship}</strong><small>${t('hints')} ${t('findSeeds')}</small>${row('fish', Object.keys(j.fish))}${row('plants', j.plants)}${row('places', j.places)}${row('milestones', this.s.unlocks)}${row('moments', j.moments)}<p>${t('page' + ((this.s.clock.day % 3) + 1))}</p>`,
+          `<strong>${escapeHtml(this.s.pet.name)} ♡ ${this.s.pet.friendship}</strong><small>${t('hints')} ${t('findSeeds')}</small>${row('fish', Object.keys(j.fish))}${row('plants', j.plants)}${row('places', j.places)}${row('milestones', this.s.unlocks)}${row('moments', j.moments)}${b('album')}<p>${t('page' + ((this.s.clock.day % 3) + 1))}</p>`,
         )
         break
       }
@@ -360,6 +506,12 @@ class Game {
       if (mode === 'play') this.show('pause')
       return
     }
+    if (key === 'KeyH' && ['photo', 'relax', 'seat'].includes(mode)) {
+      ui.classList.toggle('hidden')
+      return
+    }
+    if (mode === 'photo' && key === 'KeyF') return this.action('back')
+    if (mode === 'photo' && key === 'KeyE') return this.action('take')
     if (mode === 'fish' && key === 'KeyE') this.fish.reel()
     if (key === 'Escape') {
       this.action('back')
@@ -368,6 +520,7 @@ class Game {
     if (mode === 'play') {
       if (key === 'KeyE') this.action('use')
       if (key === 'KeyI' || key === 'Tab') this.show('bag')
+      if (key === 'KeyF') this.action('photo')
       if (key === 'KeyJ') this.show('journal')
       if (key === 'KeyB') this.action('decor')
       if (key === 'KeyH') ui.classList.toggle('hidden')
@@ -379,6 +532,37 @@ class Game {
     if (/^(use|place|remove|resetDecor|sleep|next|release|stand|home|skip|sow:.*|sip:.*)$/.test(cmd))
       this.dirty()
     switch (cmd) {
+      case 'photo':
+        this.snapshot()
+        this.show('photo')
+        break
+      case 'hide':
+        ui.classList.add('hidden')
+        break
+      case 'relax':
+        this.snapshot()
+        this.quiet = structuredClone(this.s)
+        this.quietTime = 'current'
+        this.seat = 'porchSeat'
+        this.sit()
+        this.fade = 0.74
+        this.show('relax')
+        break
+      case 'take':
+        void this.take()
+        break
+      case 'album':
+        void this.album()
+        break
+      case 'download':
+        download(
+          this.photos[this.selected].image,
+          'little-cabin-' + this.photos[this.selected].date.slice(0, 10) + '.jpg',
+        )
+        break
+      case 'delete':
+        void this.album(true)
+        break
       case 'data':
         this.show('data')
         break
@@ -518,6 +702,14 @@ class Game {
         this.show('play')
         break
       case 'back':
+        if (this.mode === 'album') return this.show(this.albumReturn)
+        if (this.mode === 'photo' || this.mode === 'relax') {
+          this.quiet = undefined
+          this.seat = ''
+          this.input.place(this.s.player)
+          this.show('play')
+          return
+        }
         if (this.mode === 'data') return this.show(this.running ? 'pause' : 'menu')
         if (this.mode === 'brew') this.brew.cancel()
         if (this.mode === 'fish') this.fish.cancel()
@@ -539,6 +731,10 @@ class Game {
         }
         break
       default:
+        if (cmd.startsWith('view:')) {
+          this.selected = Number(cmd.slice(5))
+          this.show('album')
+        }
         if (cmd.startsWith('slot:')) this.decorate(cmd.slice(5))
         if (cmd.startsWith('pick:')) {
           this.draft.item = cmd.slice(5)
@@ -668,7 +864,8 @@ class Game {
     }
     if (this.running && this.mode === 'play' && !this.failure && (this.saveTimer += dt) > 32)
       void this.persist()
-    this.input.step(dt)
+    if (this.quiet) tick(this.quiet, dt, true)
+    this.input.step(dt, this.mode === 'photo' ? this.s.player : undefined)
     if (this.mode === 'play') {
       this.view.personal.cat.tick(this.s, this.input.pose, dt)
       const place = discover(this.s, this.input.pose)
@@ -721,7 +918,7 @@ class Game {
           : this.t(act) + suffix)
       if (prompt.textContent !== title) prompt.textContent = title
     }
-    this.view.draw(dt, this.s, this.input, menu, this.seat)
+    this.view.draw(dt, this.quiet ?? this.s, this.input, menu, this.seat)
     const kettle = this.view.room.kettle
     const tilt = this.brew.step === 2 ? Math.sin(Math.min(Math.PI, this.brew.elapsed * 2.1)) : 0
     kettle.rotation.x = tilt * 0.89
@@ -740,12 +937,20 @@ class Game {
     }
     this.tackle.update(this.fish, this.view.engine.camera, this.view.t, this.view.sky)
     const camera = this.view.engine.camera.position
-    this.audio.mix(this.s, camera.x, camera.z, this.walked, !menu && this.mode !== 'pause')
+    this.audio.mix(
+      this.quiet ?? this.s,
+      camera.x,
+      camera.z,
+      this.walked,
+      !menu && this.mode !== 'pause',
+      !!this.quiet && this.quietOnly,
+    )
     this.walked = 0
     if (import.meta.env.DEV) canvas.dataset.position = JSON.stringify(this.input.pose)
   }
   stop() {
     this.pending.cancel()
+    this.urls.clear()
     this.store.close()
     this.handlers.abort()
     this.input.dispose()

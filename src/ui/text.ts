@@ -98,6 +98,37 @@ conflict|Tab khác đã lưu. Hãy xuất tiến trình rồi tải lại.|Anoth
 badSave|Không đọc được tệp lưu. Kiểm tra phiên bản và nội dung tệp.|Cannot read the save. Check its version and contents.
 restore|Phục hồi bản dự phòng|Restore backup
 raw|Xuất dữ liệu gốc|Export original data
+album|Album ảnh|Photo album
+take|Chụp|Capture
+download|Tải ảnh|Download
+delete|Xóa ảnh|Delete photo
+sure|Xóa vĩnh viễn ảnh này?|Permanently delete this photo?
+photoError|Không lưu được ảnh. Kiểm tra dung lượng và giới hạn 36 ảnh.|Photo could not be saved. Check storage and the 36 photo limit.
+photoSaved|Đã thêm vào album|Added to album
+cabin|Căn nhà|Cabin
+grid|Lưới|Grid
+fov|Góc nhìn|Field of view
+exposure|Phơi sáng|Exposure
+filter|Bộ lọc|Filter
+natural|Tự nhiên|Natural
+golden|Nắng vàng|Golden
+cool|Sương lạnh|Cool mist
+warm|Gỗ ấm|Warm cabin
+mono|Đơn sắc|Monochrome
+hide|Ẩn giao diện|Hide controls
+relax|Phút thảnh thơi|Quiet moments
+preview|Thời gian và thời tiết ở đây không ảnh hưởng đến tiến trình.|Time and weather here leave your progress unchanged.
+seat|Chỗ ngồi|Seat
+time|Thời gian|Time
+weather|Thời tiết|Weather
+current|Hiện tại|Current
+morning|Bình minh|Sunrise
+sunset|Hoàng hôn|Sunset
+night|Đêm trăng|Moonlight
+freeze|Dừng thời gian|Freeze time
+ambientOnly|Chỉ nghe thiên nhiên|Ambience only
+master|Âm lượng|Volume
+reduce|Giảm chuyển động|Reduced motion
 start|Bắt đầu|New game
 resume|Tiếp tục|Resume
 continue|Chơi tiếp|Continue
