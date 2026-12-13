@@ -1,0 +1,22 @@
+export const assets = [
+  ['timber', 'critical', 'paint.ts', 'grain', '512² wood, bark, stone, linen'],
+  ['forest', 'nearby', 'paint.ts', 'pine', '1024² × 3 spruce crowns'],
+  ['forest-floor', 'critical', 'paint.ts', 'grain', '512² soil'],
+  ['lantern', 'critical', 'paint.ts', 'glow', '128² soft light'],
+  ['land', 'critical', '../world/forest.ts', 'terrain', '280 m'],
+  ['cottage', 'critical', '../world/cabin.ts', 'model', '10 × 7 m'],
+  ['furniture', 'nearby', '../world/models.ts', 'model', 'shared instances'],
+  ['icon', 'critical', '../../public/favicon.svg', 'svg', '64²'],
+].map(([id, group, path, type, size]) => ({
+  id,
+  group,
+  path,
+  type,
+  size,
+  origin: 'original',
+  author: 'Little Cabin',
+  license: 'project-owned',
+  attribution: 'none',
+  version: 1,
+  reviewed: true,
+}))

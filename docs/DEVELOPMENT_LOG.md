@@ -1,2 +1,3 @@
 2026-12-13T11:04:09.5728634Z · M00 · add web game toolchain and smoke tests · npm run check and npm run test:e2e passed · Next M01 build the player and input loop
 2026-12-13T11:06:11.8396289Z · M01 · add first person controls and collision · npm run check and npm run test:e2e passed · Next M02 build forest, lake and cabin
+2026-12-13T11:11:00.7107231Z · M02 · build forest trails cabin exterior and lake · npm run check and npm run test:e2e passed, inspected porch and exterior in Chromium · Next M03 furnish the cabin and register interaction anchors

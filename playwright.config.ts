@@ -8,6 +8,7 @@ export default defineConfig({
   expect: { timeout: 30000 },
   use: {
     baseURL,
+    channel: process.env.CI ? undefined : 'chromium',
     viewport: { width: 960, height: 600 },
     screenshot: 'only-on-failure',
     launchOptions: {

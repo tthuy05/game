@@ -1,0 +1,2 @@
+# Art and sound
+All visual resources so far are original project work. No third-party art, fonts, sound recordings or remote assets. Keep the source with the game. No attribution required for individual procedural assets. See src/assets/manifest.ts for dimensions, provenance and versions. The code generates meshes in metres and texture maps directly with Canvas2D. This avoids a model decoder and separate binary downloads. The HTML interface uses installed system fonts. Three.js is distributed under MIT, see node_modules/three/LICENSE.

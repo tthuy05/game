@@ -1,0 +1,2 @@
+# Light through the pines
+The path curves from a cedar porch to a pale jetty. Warm lamps frame the door against cool layered conifers. Crown silhouettes are painted from individual branchlets, grouped in three intersecting planes nearby and two in the distance. Plank, bark, fabric and earth patterns have a fixed seed. The lake samples a clipped reflected camera and adds animated ripples. Check the horizon, shadow bias, front stairs and near-shore reflections when changing colour management.
