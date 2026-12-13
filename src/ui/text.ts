@@ -10,6 +10,21 @@ rain|Mưa lớn|Heavy rain
 sound|Âm thanh|Sound
 mute|Tắt âm thanh|Mute
 silent|Không mở được âm thanh. Dùng nút loa để thử lại.|Audio unavailable. Use the speaker to retry.
+perch|Cá rô|Perch
+carp|Cá chép|Carp
+trout|Cá hồi hồ|Lake trout
+silver|Cá ánh bạc|Silverside
+glowfin|Cá vây trăng|Moonfin
+dockFish|Câu cá ở bến|Fish at the pier
+bankFish|Câu cá bên bờ|Fish on the bank
+cast|Đang thả câu…|Casting…
+waiting|Hãy để phao trôi…|Watch the float…
+bite|Cá cắn câu!|A bite!
+reel|Thu dây|Reel in
+reeling|Đang thu dây…|Reeling…
+release|Thả cá|Release
+keep|Giữ cá|Keep
+cancel|Hủy|Cancel
 start|Bắt đầu|New game
 resume|Tiếp tục|Resume
 continue|Chơi tiếp|Continue

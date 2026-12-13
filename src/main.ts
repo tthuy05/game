@@ -1,4 +1,6 @@
 import './style.css'
+import { Fishing } from './game/fishing'
+import { Tackle } from './world/tackle'
 import { Sound } from './audio'
 import { sleep, tick, blend, weather } from './game/time'
 import { Engine } from './engine'
@@ -23,6 +25,9 @@ function recovery() {
 }
 const touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0
 class Game {
+  fish = new Fishing()
+  tackle: Tackle
+  autoFish = false
   s = newSave()
   audio = new Sound()
   walked = 0
@@ -38,6 +43,7 @@ class Game {
   input: Input
   handlers = new AbortController()
   constructor(public view: View) {
+    this.tackle = new Tackle(view.engine.scene, view.m)
     this.input = new Input(
       canvas,
       view.world,
@@ -117,6 +123,13 @@ class Game {
         ui.className = 'playing'
         html = `<div class="bar">${b('stand')}</div>`
         break
+      case 'fish': {
+        ui.className = 'playing'
+        const f = this.fish,
+          done = f.phase === 'result'
+        html = `<div class="activity">${icon('fish')}<strong>${done ? t(f.fish) + ' · ' + f.size + ' cm' : t(f.phase)}</strong>${done ? b('release') : f.phase === 'bite' ? b('reel', 'reel', 'primary') : ''}${b('back', done ? 'keep' : 'cancel')}</div>`
+        break
+      }
       case 'sleep':
         html = this.panel('sleep', b('sleep', 'yes', 'primary'))
         break
@@ -144,6 +157,7 @@ class Game {
       if (mode === 'play') this.show('pause')
       return
     }
+    if (mode === 'fish' && key === 'KeyE') this.fish.reel()
     if (key === 'Escape') {
       this.action('back')
       return
@@ -205,7 +219,16 @@ class Game {
         this.input.place(spawn())
         this.show('play')
         break
+      case 'reel':
+        this.fish.reel()
+        this.show('fish')
+        break
+      case 'release':
+        this.fish.release(this.s)
+        this.show('play')
+        break
       case 'back':
+        if (this.mode === 'fish') this.fish.cancel()
         if (this.mode === 'menu') return
         if (this.mode === 'seat') return this.action('stand')
         this.show(
@@ -235,6 +258,13 @@ class Game {
     this.active = true
     this.seat = ''
     this.view.toggle(save.house.open)
+    if (import.meta.env.DEV) {
+      const str = new URLSearchParams(location.search).get('pose')
+      if (str) {
+        const [x, z, yaw, pitch] = str.split(',').map(Number)
+        save.player = { x, z, yaw, pitch }
+      }
+    }
     this.input.place(save.player)
     this.show('play')
   }
@@ -244,6 +274,12 @@ class Game {
       p = this.input.pose,
       t = this.t
     if (id) this.audio.effect(id)
+    if (id === 'dockFish' || id === 'bankFish') {
+      this.fish.start(this.s, id === 'bankFish')
+      this.audio.effect('cast')
+      this.show('fish')
+      return
+    }
     if (id === 'bed') return this.show('sleep')
     if (id === 'radio') {
       h.radio = (h.radio + 1) % 3
@@ -268,6 +304,14 @@ class Game {
     }
   }
   step(dt: number) {
+    if (this.mode === 'fish' && document.hasFocus()) {
+      const prev = this.fish.phase
+      this.fish.step(this.s, dt, this.autoFish)
+      if (prev !== this.fish.phase) {
+        if (this.fish.phase === 'bite') this.audio.effect('bite')
+        this.show(this.fish.phase === 'idle' ? 'play' : 'fish')
+      }
+    }
     this.input.step(dt)
     this.walked += this.input.moved
     if (this.mode === 'play' || this.mode === 'seat') tick(this.s, dt)
@@ -290,9 +334,19 @@ class Game {
           this.input.pose,
           spots.filter(
             (a) =>
-              ['door', 'porch', 'lamp', 'radio', 'bed', 'woodpile', 'curtain', 'fire', 'camp'].includes(
-                a.id,
-              ) || seats[a.id],
+              [
+                'door',
+                'porch',
+                'lamp',
+                'dockFish',
+                'bankFish',
+                'radio',
+                'bed',
+                'woodpile',
+                'curtain',
+                'fire',
+                'camp',
+              ].includes(a.id) || seats[a.id],
           ),
           touch,
         )?.id ?? ''
@@ -308,6 +362,7 @@ class Game {
       if (prompt.textContent !== title) prompt.textContent = title
     }
     this.view.draw(dt, this.s, this.input, menu, this.seat)
+    this.tackle.update(this.fish, this.view.engine.camera, this.view.t, this.view.sky)
     const camera = this.view.engine.camera.position
     this.audio.mix(this.s, camera.x, camera.z, this.walked, !menu && this.mode !== 'pause')
     this.walked = 0
