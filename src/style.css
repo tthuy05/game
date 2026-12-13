@@ -454,3 +454,30 @@ progress {
 canvas.effects {
   filter: saturate(1.05) contrast(1.025);
 }
+
+.decorating {
+  justify-items: start;
+  pointer-events: auto;
+}
+.decorating section {
+  width: min(24rem, 38vw);
+  padding: 1.1em;
+}
+.decorating .row {
+  margin-bottom: 0.35em;
+}
+h3 {
+  font-size: 1.3em;
+  color: var(--gold);
+  margin-top: 0.5em;
+}
+@media (max-width: 720px) {
+  .decorating {
+    align-items: end;
+  }
+  .decorating section {
+    width: 100%;
+    max-height: 45vh;
+    font-size: 0.9em;
+  }
+}

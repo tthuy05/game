@@ -45,6 +45,46 @@ book3|Dấu chân|Footprints
 page1|Dưới lớp vỏ sẫm màu là từng vòng nắng cũ. Mùa hè năm ấy mưa nhiều, vòng gỗ rộng bằng đầu ngón tay.|Past the dark bark lie circles of old sunlight. That summer the rains came often, and the ring grew a finger wide.
 page2|Gió ngừng thổi. Mỗi chiếc lá rơi vẽ lên mặt nước một đường tròn, rồi trả lại bầu trời cho hồ.|The wind fell still. Each leaf drew a circle on the water, then gave the sky back to the lake.
 page3|Sáng nay có bốn dấu chân nhỏ trên bậc thềm. Đến trưa, chủ nhân của chúng đã ngủ say trên ghế của tôi.|Four small prints marked the step this morning. By noon their owner was sound asleep in my chair.
+desk|Trang trí nhà|Decorate cabin
+cat|Vuốt ve|Pet
+bowl|Cho mèo ăn|Feed cat
+journal|Nhật ký|Journal
+places|Điểm khám phá|Places
+milestones|Kỷ niệm|Milestones
+moments|Khoảnh khắc|Moments
+pier|Bến gỗ|Pier
+meadow|Đồng hoa|Wildflower meadow
+ridge|Đỉnh đồi|Ridge
+elder|Cây cổ thụ|Old tree
+path|Đường rừng|Forest trail
+shore|Ven hồ|Shore
+friend|Bạn nhỏ|Little companion
+catch|Mẻ cá đầu|First catch
+brew|Tách đầu tiên|First cup
+decorate|Dấu ấn riêng|Make it yours
+photo|Chụp ảnh|Photo
+rest|Phút nghỉ ngơi|A quiet moment
+reader|Trang sách|A page turned
+mat|Sàn nhà|Floor
+wall|Tường sau|Back wall
+tabletop|Bàn viết|Desk
+sill|Bậu cửa|Sill
+patio|Góc hiên|Porch corner
+pillow|Ghế hiên|Porch bench
+rack|Trên kệ|Top shelf
+entry|Lối vào|Entrance
+place|Đặt|Place
+replace|Thay món|Replace
+remove|Cất vào túi|Reclaim
+rotate|Xoay|Rotate
+variant|Đổi màu|Colour
+resetDecor|Cất mọi đồ trang trí|Reclaim all decorations
+confirmDecor|Cất toàn bộ đồ trang trí vào túi?|Return all decorations to your bag?
+locked|Chưa có trong túi|Not in inventory
+near|Đến gần căn nhà để trang trí.|Approach the cabin to decorate.
+reward|Quà mới|New gift
+hints|Mở cửa, ghé bến, gieo hạt, pha trà hoặc ngồi nghỉ.|Open the door, visit the pier, sow a seed, brew tea or take a seat.
+findSeeds|Mở cửa và ghé bến để tìm hạt giống mới.|Open the door and visit the pier to find new seeds.
 start|Bắt đầu|New game
 resume|Tiếp tục|Resume
 continue|Chơi tiếp|Continue

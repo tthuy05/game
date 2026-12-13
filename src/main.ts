@@ -1,4 +1,7 @@
 import './style.css'
+import { slots, award, arrange, resetDecor, canPlace, discover } from './game/progress'
+import { styles, type Decoration } from './game/state'
+import { escapeHtml } from './ui/text'
 import { Brew } from './game/brew'
 import { recipes, trade, type Drink } from './game/state'
 import { water, sow, harvest } from './game/garden'
@@ -36,6 +39,8 @@ class Game {
   sip = 0
   tackle: Tackle
   autoFish = false
+  slot = 'mat'
+  draft: Decoration = { item: 'rug', variant: 0, rotation: 0 }
   s = newSave()
   audio = new Sound()
   walked = 0
@@ -98,6 +103,18 @@ class Game {
     )
   }
   t = (id: string) => label(id, this.lang)
+  reward(id: string) {
+    const item = award(this.s, id)
+    if (item) {
+      this.note(this.t('reward') + ' · ' + this.t(item))
+      this.audio.effect('reward')
+    }
+  }
+  decorate(key: string) {
+    this.slot = key
+    this.draft = { ...(this.s.decor[key] ?? { item: slots[key].allowed[0], variant: 0, rotation: 0 }) }
+    this.show('decor')
+  }
   note(msg: string) {
     toast.textContent = msg
     toast.classList.add('show')
@@ -108,6 +125,7 @@ class Game {
   panel = (title: string, body: string) =>
     `<section role="dialog" aria-modal="true" aria-label="${this.t(title)}"><header><h2>${this.t(title)}</h2>${this.btn('back', 'close', 'round')}</header>${body}</section>`
   show(mode: Mode) {
+    if (this.mode === 'decor' && mode !== 'decor') this.view.personal.sync(this.s)
     this.mode = mode
     this.input.unlock()
     const b = this.btn,
@@ -130,10 +148,13 @@ class Game {
         break
       case 'play':
         ui.className = 'playing'
-        html = `<div class="clock">${icon('sun')}<span id="clock"></span></div><div class="bar">${!touch ? b('lock', 'lock', 'round') : ''}${b('bag', 'bag', 'round')}${b('pause', 'pause', 'round')}</div><i class="aim"></i><button class="prompt" data-act="use" hidden></button>${touch ? '<div class="stick"></div>' : ''}${this.s.tutorial ? '<aside>' + t('guide') + b('skip') + '</aside>' : ''}`
+        html = `<div class="clock">${icon('sun')}<span id="clock"></span></div><div class="bar">${!touch ? b('lock', 'lock', 'round') : ''}${b('bag', 'bag', 'round')}${b('journal', 'journal', 'round')}${b('pause', 'pause', 'round')}</div><i class="aim"></i><button class="prompt" data-act="use" hidden></button>${touch ? '<div class="stick"></div>' : ''}${this.s.tutorial ? '<aside>' + t('guide') + b('skip') + '</aside>' : ''}`
         break
       case 'pause':
-        html = this.panel('pause', b('resume', 'resume', 'primary') + b('bag') + b('home') + b('menu'))
+        html = this.panel(
+          'pause',
+          b('resume', 'resume', 'primary') + b('bag') + b('journal') + b('decor') + b('home') + b('menu'),
+        )
         break
       case 'seat':
         ui.className = 'playing'
@@ -190,6 +211,35 @@ class Game {
       case 'sleep':
         html = this.panel('sleep', b('sleep', 'yes', 'primary'))
         break
+      case 'decor': {
+        ui.className = 'decorating'
+        const s = this.s,
+          d = this.draft,
+          a = slots[this.slot],
+          valid = canPlace(s, this.slot, d)
+        this.view.personal.sync(s, this.slot, d)
+        html = `<section><header><h2>${t('decor')}</h2>${b('back', 'close', 'round')}</header><div class="row">${Object.keys(
+          slots,
+        )
+          .map((k) => b('slot:' + k, k, k === this.slot ? 'chosen' : ''))
+          .join('')}</div><div class="row">${styles
+          .filter((id) => a.allowed.includes(id))
+          .map((id) => b('pick:' + id, id, d.item === id ? 'chosen' : ''))
+          .join(
+            '',
+          )}</div><strong>${valid ? t(d.item) : t('locked')}</strong><div class="row">${!['entry', 'wall'].includes(this.slot) ? b('rotate') : ''}${b('variant')}${b('place', s.decor[this.slot] ? 'replace' : 'place', 'primary', !valid)}${s.decor[this.slot] ? b('remove') : ''}</div>${b('resetDecor')}</section>`
+        break
+      }
+      case 'journal': {
+        const j = this.s.journal
+        const row = (id: string, ids: string[]) =>
+          `<h3>${t(id)}</h3><div>${ids.map((v) => t(v) + (id === 'fish' ? ' · ' + j.fish[v] + ' cm' : '')).join(' • ') || t('empty')}</div>`
+        html = this.panel(
+          'journal',
+          `<strong>${escapeHtml(this.s.pet.name)} ♡ ${this.s.pet.friendship}</strong><small>${t('hints')} ${t('findSeeds')}</small>${row('fish', Object.keys(j.fish))}${row('plants', j.plants)}${row('places', j.places)}${row('milestones', this.s.unlocks)}${row('moments', j.moments)}<p>${t('page' + ((this.s.clock.day % 3) + 1))}</p>`,
+        )
+        break
+      }
       case 'bag': {
         const cat = categories[this.filter as keyof typeof categories]
         html = this.panel(
@@ -222,18 +272,56 @@ class Game {
     if (mode === 'play') {
       if (key === 'KeyE') this.action('use')
       if (key === 'KeyI' || key === 'Tab') this.show('bag')
+      if (key === 'KeyJ') this.show('journal')
+      if (key === 'KeyB') this.action('decor')
       if (key === 'KeyH') ui.classList.toggle('hidden')
     } else if (mode === 'bag' && key === 'KeyI') this.show('play')
     else if (mode === 'seat' && key === 'KeyE') this.action('stand')
   }
   action(cmd: string): void {
     switch (cmd) {
+      case 'journal':
+        this.show('journal')
+        break
+      case 'decor':
+        if (Math.hypot(this.input.pose.x, this.input.pose.z + 2) > 9) return this.note(this.t('near'))
+        this.decorate(this.slot)
+        break
+      case 'place':
+        if (
+          this.slot === 'patio' &&
+          Math.hypot(this.input.pose.x + 3.61, this.input.pose.z - 1.15) < 0.99
+        )
+          return this.note(this.t('move'))
+        if (arrange(this.s, this.slot, this.draft)) {
+          this.reward('decorate')
+          this.show('decor')
+        }
+        break
+      case 'remove':
+        if (arrange(this.s, this.slot)) {
+          this.show('play')
+          this.note(this.t('bag'))
+        }
+        break
+      case 'resetDecor':
+        if (confirm(this.t('confirmDecor')) && resetDecor(this.s)) this.show('play')
+        break
+      case 'variant':
+        this.draft.variant = (this.draft.variant + 1) % 3
+        this.show('decor')
+        break
+      case 'rotate':
+        this.draft.rotation = (this.draft.rotation + 1) % 4
+        this.show('decor')
+        break
       case 'sound':
         this.audio.muted = !this.audio.muted
         this.show(this.mode)
         break
       case 'sleep':
         sleep(this.s)
+        this.reward('sleep')
         this.show('play')
         this.fade = 0.85
         this.note(this.t('day') + ' ' + this.s.clock.day)
@@ -281,6 +369,7 @@ class Game {
         if (!id) break
         this.audio.effect(this.brew.step === 1 ? 'pour' : 'cup')
         if (this.brew.next(this.s)) {
+          this.reward('brew')
           this.view.life.steam = this.view.t + 21
           this.note(this.t(id) + ' +1')
           this.show('play')
@@ -316,6 +405,11 @@ class Game {
         }
         break
       default:
+        if (cmd.startsWith('slot:')) this.decorate(cmd.slice(5))
+        if (cmd.startsWith('pick:')) {
+          this.draft.item = cmd.slice(5)
+          this.show('decor')
+        }
         if (cmd.startsWith('sip:') && this.mode === 'seat' && trade(this.s, { [cmd.slice(4)]: -1 })) {
           this.sip = 1
           this.audio.effect('sip')
@@ -329,7 +423,10 @@ class Game {
         }
         if (cmd.startsWith('sow:')) {
           const p = this.s.garden.find((p) => p.id === this.target)
-          if (p && sow(this.s, p, cmd.slice(4))) this.note(this.t(p.seed))
+          if (p && sow(this.s, p, cmd.slice(4))) {
+            this.note(this.t(p.seed))
+            this.reward('sow')
+          }
           this.show('play')
         }
         if (cmd.startsWith('cat:')) {
@@ -342,6 +439,8 @@ class Game {
     this.s = save
     this.active = true
     this.seat = ''
+    this.view.personal.cat.reset(save)
+    this.view.personal.sync(save)
     this.view.toggle(save.house.open)
     if (import.meta.env.DEV) {
       const str = new URLSearchParams(location.search).get('pose')
@@ -359,12 +458,21 @@ class Game {
       p = this.input.pose,
       t = this.t
     if (id) this.audio.effect(id)
+    if (id === 'desk') return this.action('decor')
+    if (id === 'cat' || id === 'bowl') {
+      this.view.personal.cat.care(this.s, id === 'bowl')
+      this.note(this.s.pet.name + ' ♡ ' + this.s.pet.friendship)
+      this.reward('friend')
+      return
+    }
     const plot = this.s.garden.find((p) => p.id === id)
     if (plot) {
       if (!plot.seed) return this.show('garden')
       const seed = plot.seed
-      if (harvest(this.s, plot)) this.note(t(seed) + ' +2')
-      else if (water(this.s, plot)) {
+      if (harvest(this.s, plot)) {
+        this.note(t(seed) + ' +2')
+        this.reward('harvest')
+      } else if (water(this.s, plot)) {
         this.view.garden.pour(id, this.view.t)
         this.audio.effect('water')
         this.note(t('growing'))
@@ -378,7 +486,10 @@ class Game {
       return
     }
     if (id === 'kettle') return this.show('brew')
-    if (id === 'shelf') return this.show('read')
+    if (id === 'shelf') {
+      this.reward('reader')
+      return this.show('read')
+    }
     if (id === 'bed') return this.show('sleep')
     if (id === 'radio') {
       h.radio = (h.radio + 1) % 3
@@ -389,6 +500,7 @@ class Game {
         return this.note(t('move'))
       h.open = !h.open
       this.view.toggle(h.open)
+      if (h.open) this.reward('door')
     } else if (id === 'lamp' || id === 'porch' || id === 'curtain') h[id] = !h[id]
     else if (id === 'woodpile')
       return this.note(collectWood(this.s) ? t('wood') + ' +4 · ' + t('supplies') + ' +6' : t('tomorrow'))
@@ -397,6 +509,7 @@ class Game {
     } else if (seats[id]) {
       this.s.player = { ...p }
       this.seat = id
+      this.reward('rest')
       p.yaw = seats[id].yaw
       p.pitch = seats[id].pitch
       this.show('seat')
@@ -411,11 +524,20 @@ class Game {
       const prev = this.fish.phase
       this.fish.step(this.s, dt, this.autoFish)
       if (prev !== this.fish.phase) {
+        if (this.fish.phase === 'result') this.reward('catch')
         if (this.fish.phase === 'bite') this.audio.effect('bite')
         this.show(this.fish.phase === 'idle' ? 'play' : 'fish')
       }
     }
     this.input.step(dt)
+    if (this.mode === 'play') {
+      this.view.personal.cat.tick(this.s, this.input.pose, dt)
+      const place = discover(this.s, this.input.pose)
+      if (place) {
+        this.note(this.t(place))
+        this.reward(place)
+      }
+    }
     this.walked += this.input.moved
     if (this.mode === 'play' || this.mode === 'seat') tick(this.s, dt)
   }
@@ -435,7 +557,7 @@ class Game {
       this.target =
         nearest(
           this.input.pose,
-          spots.filter((a) => !['desk', 'bowl'].includes(a.id)),
+          spots.concat({ id: 'cat', x: this.view.personal.cat.x, z: this.view.personal.cat.z, y: 2.02 }),
           touch,
         )?.id ?? ''
       const id = this.target,
@@ -468,6 +590,14 @@ class Game {
     if (this.sip > 0) {
       this.sip = Math.max(0, this.sip - dt)
       this.view.engine.camera.rotateX(0.043 * Math.sin(this.sip * 3.14))
+    }
+    if (this.mode === 'decor') {
+      const a = slots[this.slot],
+        cam = this.view.engine.camera,
+        exterior = ['entry', 'patio', 'pillow'].includes(this.slot)
+      const dz = exterior ? 2.6 : this.slot === 'sill' ? -2.1 : 2
+      cam.position.set(a.x + (exterior ? 0.4 : 0.6), a.y + 1.07, a.z + dz)
+      cam.lookAt(a.x + ((exterior ? -0.64 : dz < 0 ? 0.81 : -0.82) * cam.aspect) / 1.5, a.y + 0.25, a.z)
     }
     this.tackle.update(this.fish, this.view.engine.camera, this.view.t, this.view.sky)
     const camera = this.view.engine.camera.position

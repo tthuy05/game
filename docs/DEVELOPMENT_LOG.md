@@ -6,3 +6,4 @@
 2026-12-13T11:18:58.6071831Z · M05-F · add fishing and catch records · npm run check and npm run test:e2e passed · Next M05-G connect planting watering and harvest
 2026-12-13T11:20:01.0791144Z · M05-G · add planting watering and harvest · npm run check and npm run test:e2e -- -g plant passed · Next M05-B add recipes and reading
 2026-12-13T11:21:14.7362512Z · M05-B · add brewing reading and quality presets · npm run check and npm run test:e2e -- -g brew passed · Next M06 implement decor cat and journal
+2026-12-13T11:23:46.4456006Z · M06 · add cabin decor cat and journal · npm run check and seven Chromium scenarios passed. Earlier M04 CI door scenario timed out on software WebGL, check newer Low runs · Next M07 implement storage photo and relaxation

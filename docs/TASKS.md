@@ -11,8 +11,8 @@ All tasks have priority P0. Run npm run check and npm run test:e2e at each miles
 |M05-F|M03 M04|DONE|fishing|two spots and five fish, cancel and single catch tests|
 |M05-G|M03 M04|DONE|garden|six crops from seed through watered growth to harvest|
 |M05-B|M03|DONE|brewing|three drinks, books, seating, fire and rollback tests|
-|M06|M05|IN_PROGRESS|decor, pet, journal|slot transactions, pet states, discoveries, 10 rewards|
-|M07|M06|TODO|storage, album, quiet mode|schema, backup, reload, export and photo lifecycle|
+|M06|M05|DONE|decor, pet, journal|slot transactions, pet states, discoveries, 10 rewards|
+|M07|M06|IN_PROGRESS|storage, album, quiet mode|schema, backup, reload, export and photo lifecycle|
 |M08|M07|TODO|UI, i18n|keyboard, bilingual controls, touch and resize tests|
 |M09|M08|TODO|art, scripts|8 hero views, benchmark scenes and resource checks|
 |M10|M09|TODO|workflows|root and subpath preview, CI, live smoke when authorized|

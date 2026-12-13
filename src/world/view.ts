@@ -1,4 +1,5 @@
 import { presets, economical, type Quality } from '../rendering/quality'
+import { Personal } from './personal'
 import { Garden } from './garden'
 import { Life } from './life'
 import { Vector3 } from 'three'
@@ -21,6 +22,8 @@ export class View {
   forest
   life
   garden
+  personal
+  focus = ''
   seatEase = 0
   t = 0
   q: Quality = presets.balanced
@@ -44,6 +47,7 @@ export class View {
     this.forest = new Forest(scene, this.m, this.world, seed)
     this.house = buildCabin(scene, this.m, this.world)
     this.room = furniture(scene, this.m, this.world)
+    this.personal = new Personal(scene, this.m, this.world)
     this.garden = new Garden(scene, this.m)
     this.life = new Life(scene, this.m)
     this.quality(economical(engine.renderer.getContext()) ? presets.low : presets.balanced)
@@ -87,6 +91,7 @@ export class View {
         camera.lookAt(d, e, f)
       }
     }
+    this.personal.animate(this.t)
     const p = camera.position
     this.garden.update(s, this.t)
     this.life.update(s, this.t, p, this.q.density)

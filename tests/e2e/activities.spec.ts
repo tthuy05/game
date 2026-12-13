@@ -65,3 +65,18 @@ test('brew once after cancellation and read a book', async ({ page }) => {
   await a('read:2')
   await expect(page.locator('section')).toContainText('Gió ngừng')
 })
+
+test('place a rug, change a colour, pet the cat and check the journal', async ({ page }) => {
+  await walk(page, '0,1.4,0,0')
+  await page.keyboard.press('b')
+  await act(page, 'variant').click()
+  await act(page, 'place').click()
+  await expect(act(page, 'place')).toContainText('Thay món')
+  await act(page, 'back').click()
+  await pose(page, [-2.7, -2.14, 0, -0.76])
+  await expect(act(page, 'use')).toContainText('Vuốt ve')
+  await act(page, 'use').click()
+  await page.keyboard.press('j')
+  await expect(page.locator('section')).toContainText('Dấu ấn riêng')
+  await expect(page.locator('section')).toContainText('♡ 1')
+})
