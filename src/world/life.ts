@@ -11,8 +11,24 @@ function hearth(scene: T.Scene, m: Materials, x: number, y: number, z: number, s
   light.position.set(0.16, 0.39, 0)
   base.add(light)
   const flare = halo(base, m, 0.12, 0.42, 0, 2.43, 0xff7427)
-  const flames = Array.from({ length: 11 }, (_, i) => {
-    const f = new T.Mesh(m.round, new T.MeshBasicMaterial({ color: i % 2 ? 0xff6825 : 0xffdf65 }))
+  const flame = new T.SphereGeometry(0.5, 10, 12)
+  const v = flame.attributes.position
+  for (let i = 0; i < v.count; i++) {
+    const h = v.getY(i) + 0.5,
+      w = (1 - h) * 1.63
+    v.setXYZ(i, v.getX(i) * w + 0.26 * h * h * h, v.getY(i), v.getZ(i) * w)
+  }
+  const flames = Array.from({ length: 18 }, () => {
+    const f = new T.Mesh(
+      flame,
+      new T.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: T.AdditiveBlending,
+        vertexShader: `varying float h;void main(){h=position.y+.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+        fragmentShader: `varying float h;void main(){gl_FragColor=vec4(mix(vec3(1.,.88,.26),vec3(.99,.18,.012),smoothstep(.03,.67,h)),(.85-.66*h));}`,
+      }),
+    )
     base.add(f)
     return f
   })
@@ -22,10 +38,11 @@ function hearth(scene: T.Scene, m: Materials, x: number, y: number, z: number, s
     light.intensity = (5 + 0.42 * sin(t * 7) + 0.34 * cos(t * 19)) * size
     flare.material.opacity = 0.49 + 0.08 * sin(t * 8)
     flames.forEach((f, i) => {
-      const h = 0.36 + 0.18 * sin(t * 6 + i * 13) + 0.12 * cos(t * 12 + i)
-      f.scale.set(0.13, h, 0.16)
+      const h = 0.41 + 0.22 * sin(t * 6 + i * 13) + 0.12 * cos(t * 12 + i)
+      f.scale.set(0.155, h, 0.175)
       f.position.set(0.12 * sin(i * 4) + 0.034 * cos(t * 6 + i), h * 0.48, 0.29 * cos(i * 4))
-      f.rotation.z = sin(t * 4 + i) * 0.25
+      f.rotation.z = sin(t * 4 + i) * 0.21
+      f.rotation.y = i * 4.72 + t * 1.15
     })
   }
 }
@@ -44,6 +61,7 @@ export class Life {
   private camp
   private flies
   private smoke
+  private beads
   private mist
   private rain
   private wings: T.Group[] = []
@@ -55,6 +73,7 @@ export class Life {
     this.camp = hearth(scene, m, 13, terrain(13, 14) + 0.26, 14, 1.85)
     this.flies = dots(scene, m, 160, 0.14, 0xffed8a)
     this.smoke = dots(scene, m, 88, 0.86, 0xe3ddd3)
+    this.beads = dots(scene, m, 520, 0.037, 0xe4f7ff)
     this.mist = dots(scene, m, 64, 7, 0xe0efff)
     const geo = new T.BufferGeometry()
     geo.setAttribute(
@@ -125,16 +144,39 @@ export class Life {
     }
     a.needsUpdate = !!drops
     const flies = this.flies
-    flies.mat.opacity = night ? 0.93 : 0.27
+    flies.mat.opacity = (night ? 0.93 : 0.27) * (1 - rain * 0.83)
     flies.mat.size = night ? 0.185 : 0.062
     flies.node.geometry.setDrawRange(0, Math.floor(160 * detail))
     for (let i = 0; i < 160; i++) {
       const x = cam.x + (r[i] - 0.5) * 21 + sin(t * 0.4 + i),
         z = cam.z + (r[i + 160] - 0.5) * 21 + cos(t * 0.6 + i)
-      flies.pos.setXYZ(i, x, terrain(x, z) + 0.74 + r[i + 320] * 2.57 + 0.45 * sin(i + t), z)
+      flies.pos.setXYZ(
+        i,
+        x,
+        cabinArea(x, z) ? -10 : terrain(x, z) + 0.74 + r[i + 320] * 2.57 + 0.45 * sin(i + t),
+        z,
+      )
     }
     flies.pos.needsUpdate = true
-    this.smoke.mat.opacity = 0.235
+    this.beads.mat.opacity = s.sky.wet * 0.81
+    this.beads.node.visible = s.sky.wet > 0.06
+    if (this.beads.node.visible) {
+      for (let i = 0; i < 520; i++) {
+        const h = 2.52 + 1.48 * ((r[i + 520] + 123 - t * rain * r[i] * 0.046) % 1)
+        const s = i % 2 ? 1 : -1
+        if (i < 300) this.beads.pos.setXYZ(i, s * 4.969, h, -4.56 + r[i] * 2.12)
+        else if (i < 420) this.beads.pos.setXYZ(i, s * (1.75 + 2.11 * r[i]), h, -0.028)
+        else
+          this.beads.pos.setXYZ(
+            i,
+            8 + (i % 3) * 1.95 + r[i] - 0.5,
+            1.47 + r[i + 330] * 0.24,
+            (i % 2 ? -1 : -4) + r[i + 390] - 0.5,
+          )
+      }
+      this.beads.pos.needsUpdate = true
+    }
+    this.smoke.mat.opacity = 0.133
     for (let i = 0; i < 88; i++) {
       const q = (t * 0.26 + i * 0.056) % 1,
         w = i < 32 ? 0 : i < 62 ? 1 : 2
@@ -150,7 +192,7 @@ export class Life {
       )
     }
     this.smoke.pos.needsUpdate = true
-    this.mist.mat.opacity = 0.059 + mist * 0.19
+    this.mist.mat.opacity = 0.037 + mist * 0.16 + Math.max(0, 1 - Math.abs(h - 6.4)) * 0.12
     for (let i = 0; i < 64; i++)
       this.mist.pos.setXYZ(i, 65 * sin(i * 14) + 2 * sin(t * 0.08 + i), 0.84 + r[i], 39 + r[i + 50] * 43)
     this.mist.pos.needsUpdate = true

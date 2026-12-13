@@ -89,9 +89,25 @@ export class Forest {
     }
     ground.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
     ground.computeVertexNormals()
-    const floor = new T.Mesh(ground, this.terrainMat)
-    floor.receiveShadow = true
-    scene.add(floor)
+    // Share vertex data and normals across tile edges, culling only the triangle lists.
+    for (let z = 0; z < 420; z += 70)
+      for (let x = 0; x < 420; x += 70) {
+        const tile = new T.BufferGeometry()
+        for (const [key, attr] of Object.entries(ground.attributes)) tile.setAttribute(key, attr)
+        const indices = []
+        for (let row = z; row < z + 70; row++) {
+          const start = 6 * (row * 420 + x)
+          for (let k = 0; k < 420; k++) indices.push(ground.index!.getX(start + k))
+        }
+        tile.setIndex(indices)
+        tile.boundingBox = new T.Box3()
+        const point = new T.Vector3()
+        for (const i of indices) tile.boundingBox.expandByPoint(point.fromBufferAttribute(pos, i))
+        tile.boundingSphere = tile.boundingBox.getBoundingSphere(new T.Sphere())
+        const floor = new T.Mesh(tile, this.terrainMat)
+        floor.receiveShadow = true
+        scene.add(floor)
+      }
     this.terrainMat.bumpMap = this.terrainMat.map
     this.terrainMat.bumpScale = 0.045
     const breeze = (mat: T.Material) => {
@@ -120,6 +136,7 @@ export class Forest {
       flowers = tuft(r, true),
       fern = tuft(r, false, true),
       rocks = new T.IcosahedronGeometry(0.5, 0)
+    this.understory(scene, m, world)
     const planted: { x: number; z: number }[] = []
     for (let u = -5; u < 5; u++)
       for (let v = -5; v < 5; v++) {
@@ -251,6 +268,98 @@ export class Forest {
         }
         patches.forEach((p) => p.finish(false))
       }
+  }
+  private understory(scene: T.Scene, m: Materials, world: Collision) {
+    const b = new Models(m, scene),
+      r = random(808)
+    const cap = new T.SphereGeometry(0.5, 9, 5, 0, Math.PI * 2, 0, Math.PI * 0.55)
+    const leaf = new T.IcosahedronGeometry(0.5)
+    for (let j = 0; j < 1000; j++) {
+      const a = r() * 6.28,
+        x = cos(a) * (24 + r() * 4),
+        z = -35 + sin(a) * (21 + r() * 7)
+      const h = terrain(x, z),
+        d = pathDistance(x, z)
+      if (d < 0.78) {
+        b.shape(
+          leaf,
+          m.solid,
+          j % 2 ? '#a3703d' : '#c79548',
+          x,
+          h + 0.031,
+          z,
+          0.125,
+          0.021,
+          0.066,
+          0.15,
+          r() * 6,
+          0.1,
+        )
+      } else if (d > 1.12 && j % 8 === 0) {
+        for (let k = 0; k < 3; k++) {
+          const u = x + r() * 0.28,
+            v = z + r() * 0.22,
+            y = terrain(u, v),
+            s = 0.09 + r() * 0.138
+          b.rod(u, y + s * 0.28, v, s * 0.29, s * 0.78, '#eecfa2', m.solid)
+          b.shape(cap, m.solid, k ? '#b95a34' : '#e29f52', u, y + s * 0.62, v, s, s * 0.83, s)
+        }
+      }
+    }
+    for (const [x, z] of [
+      [-6, -9],
+      [9, -15],
+      [-23, -34],
+      [-5, 19],
+      [27, -36],
+      [-4, 7],
+    ]) {
+      const y = terrain(x, z)
+      b.rod(x, y + 0.235, z, 0.83, 0.65, '#735035', m.bark)
+      b.rod(x, y + 0.566, z, 0.7, 0.024, '#c68c5b')
+      world.add(x, z, 0.62, 0.62)
+      for (let j = 0; j < 10; j++)
+        b.shape(
+          leaf,
+          m.stone,
+          '#6d8836',
+          x + 0.34 * cos(j),
+          y + 0.37 * r(),
+          z + 0.34 * sin(j),
+          0.25,
+          0.17,
+          0.22,
+        )
+    }
+    // Twisted old tree just off the ridge loop.
+    const x = 28,
+      z = -34,
+      h = terrain(x, z)
+    b.shape(m.log, m.bark, '#685241', x, h + 3.78, z, 1.43, 8, 1.27, 0.1)
+    world.add(x, z, 1.42, 1.36)
+    for (let j = 0; j < 18; j++) {
+      const a = j * 2.4,
+        l = 2 + r() * 3,
+        u = x + cos(a) * l,
+        v = z + sin(a) * l,
+        y = h + 6 + r() * 5
+      b.beam(x, h + 4, z, u, y, v, 0.33, '#685241', m.bark)
+      for (let k = 0; k < 9; k++)
+        b.shape(
+          m.rock,
+          m.solid,
+          k % 2 ? '#828641' : '#486534',
+          u + r() * 2,
+          y + r(),
+          v + r() * 2,
+          2.71,
+          2,
+          2.72,
+          r(),
+          a,
+        )
+    }
+    b.finish()
   }
   quality(density: number) {
     this.density = density

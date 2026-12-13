@@ -10,6 +10,7 @@ export class Engine {
   scale = 1
   dpr = 1.4
   cap = 60
+  probe?: (ms: number) => void
   constructor(canvas: HTMLCanvasElement, loss: () => void) {
     const context = canvas.getContext('webgl2', {
       antialias: true,
@@ -55,8 +56,13 @@ export class Engine {
         this.lag -= 1 / 60
         step(1 / 60)
       }
+      if (import.meta.env.DEV) {
+        this.renderer.info.autoReset = false
+        this.renderer.info.reset()
+      }
       draw(dt)
       this.render()
+      if (import.meta.env.DEV) this.probe?.(performance.now())
     }
     this.frame = requestAnimationFrame(loop)
   }

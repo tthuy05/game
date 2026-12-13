@@ -147,6 +147,47 @@ class Game {
         },
         { signal: this.handlers.signal },
       )
+      document.addEventListener(
+        'scenario',
+        (evt) => {
+          const e = (evt as CustomEvent).detail
+          const s = this.s
+          if (e.menu) {
+            this.show('menu')
+            return
+          }
+          this.show(e.photo ? 'photo' : 'play')
+          this.view.quality(presets[e.preset as keyof typeof presets])
+          s.clock.minute = e.hour * 60
+          s.clock.freeze = true
+          s.sky.id = e.sky
+          blend(s, 60)
+          this.view.life.steam = this.view.t + (e.name === 'coffee' ? 30 : 0)
+          if (e.name === 'garden') {
+            this.s.sky.wet = 1
+            s.garden.forEach((p, i) => {
+              s.bag['seed-' + plants[i]] = 3
+              sow(s, p, plants[i])
+              p.growth = 1
+            })
+          }
+          this.view.engine.camera.fov = e.fov
+          this.view.engine.camera.updateProjectionMatrix()
+          ui.classList.add('hidden')
+          const frames: number[] = e.frames
+          this.view.engine.probe = (ms) => {
+            frames.push(ms)
+            const info = this.view.engine.renderer.info
+            e.stats = {
+              calls: info.render.calls,
+              triangles: info.render.triangles,
+              geometries: info.memory.geometries,
+              textures: info.memory.textures,
+            }
+          }
+        },
+        { signal: this.handlers.signal },
+      )
       const q = new URLSearchParams(location.search)
       const id = q.get('sky') ?? ''
       if (Object.hasOwn(weather, id)) {

@@ -31,8 +31,9 @@ void main(){
  vec3 sunlight=mix(vec3(.5,.63,1.),vec3(1.,.55,.205),day);
  float stars=step(.998,hash(floor(coord*110.)))*(1.-day)*smoothstep(.15,.5,h);
  color+=stars*.91;
- color+=sunlight*(pow(s,6.)*.26+pow(s,145.)*1.3+smoothstep(.99952,.99968,s)*5.)*(1.-rain);
- color=mix(color,mix(horizon,vec3(1.54,1.3,1.07),day*(1.-rain)*.84)*(.78+veil*.44),cover);
+ color+=sunlight*(pow(s,6.)*.18+pow(s,145.)*.68+smoothstep(.99952,.99968,s)*5.)*(1.-rain);
+ color=mix(color,mix(horizon,vec3(1.16,1.0,.91),day*(1.-rain)*.73)*(.67+veil*.43),cover*.84);
+ color+=vec3(.8,.88,1.)*(1.-day)*(1.-rain)*(pow(s,426.)*.47+smoothstep(.99907,.9993,s)*3.3);
  gl_FragColor=vec4(color,1.);
 ` +
   end
@@ -54,7 +55,7 @@ void main(){
  float drop=sin(58.*(length(fract(cell)-.5)-age*.46))*(1.-age);
  wave+=rain*drop*.24+ring*.23*step(0.,ripple.z)*step(t-ripple.z,6.);
  vec3 normal=normalize(vec3(wave.x*.22,1.,wave.y*.18));
- float f=.32+.65*pow(1.-max(0.,dot(view,normal)),3.);
+ float f=.25+.58*pow(1.-max(0.,dot(view,normal)),3.);
  vec3 reflected=reflect(-view,normal);
  vec3 sky=mix(horizon,topColor,smoothstep(0.,.59,reflected.y));
  vec4 r=project*vec4(P,1.);
@@ -62,7 +63,7 @@ void main(){
  vec3 env=mix(sky,texture2D(mirror,clamp(coord,.001,.999)).rgb,reflection);
  float depth=smoothstep(0.,6.,uv.y-26.-sin(uv.x*.16)*2.-sin(uv.x*.38)*.55);
  vec3 lake=mix(vec3(.115,.33,.27),vec3(.018,.11,.14),depth)*(.09+.85*day);
- vec3 c=mix(lake,env,f)+vec3(1.,.75,.39)*pow(max(0.,dot(sun,reflected)),480.)*(1.-cloud)*3.;
+ vec3 c=mix(lake,env*vec3(.64,.8,.9),f)+vec3(1.,.75,.39)*pow(max(0.,dot(sun,reflected)),480.)*(1.-cloud)*3.;
  gl_FragColor=vec4(mix(c,horizon,smoothstep(65.,147.,distance(cameraPosition,P))),1.);
 ` +
   end
@@ -138,8 +139,10 @@ export class Sky {
     this.quality(2048, 640, 3)
   }
   quality(size: number, width: number, interval: number) {
+    if (!this.engine.renderer.extensions.has('EXT_color_buffer_float')) width = 0
     this.engine.renderer.shadowMap.enabled = !!size
     this.sun.castShadow = !!size
+    this.engine.renderer.shadowMap.needsUpdate = true
     if (size && this.sun.shadow.mapSize.x !== size) {
       this.sun.shadow.mapSize.setScalar(size)
       this.sun.shadow.map?.dispose()
@@ -180,7 +183,7 @@ export class Sky {
     this.sun.intensity = mix(a[4], b[4], k) * (1 - 0.81 * gray)
     this.fill.intensity = (0.41 + day * 1.23) * (1 - gray * 0.32)
     this.fill.color.copy(u.topColor.value).lerp(this.temp.set('#ffeace'), 0.44)
-    this.fill.groundColor.set(day > 0.45 ? '#aa8666' : '#695770')
+    this.fill.groundColor.set('#695770').lerp(this.temp.set('#aa8666'), day)
     const angle = ((hour - 6.1) * Math.PI) / 12.35
     const dir = u.sun.value
       .set(
@@ -189,16 +192,22 @@ export class Sky {
         0.74 - Math.sin(angle) * 0.51,
       )
       .normalize()
+    if (day < 1) dir.lerp(this.dir.set(0.23, 0.39, 1).normalize(), (1 - day) * 0.79).normalize()
     this.sun.target.position.set(
       Math.round(pos.x / 4) * 4,
       Math.round(pos.y / 4) * 4,
       Math.round(pos.z / 4) * 4,
     )
     this.sun.position.copy(this.sun.target.position).addScaledVector(dir, 59)
+    renderer.shadowMap.autoUpdate = false
+    if (this.frame % 4 === 0) renderer.shadowMap.needsUpdate = true
     this.dome.position.copy(pos)
+    camera.getWorldDirection(this.dir)
+    this.frame++
     if (
+      (this.dir.z > -0.52 || pos.z > 18) &&
       u.reflection.value &&
-      (this.frame++ % this.interval === 0 || Math.abs(hour - this.last) > 0.24) &&
+      (this.frame % this.interval === 0 || Math.abs(hour - this.last) > 0.24) &&
       pos.z > -45
     ) {
       this.last = hour
@@ -211,6 +220,8 @@ export class Sky {
       cam.updateMatrixWorld()
       u.project.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)
       this.lake.visible = false
+      const needs = renderer.shadowMap.needsUpdate
+      renderer.shadowMap.needsUpdate = false
       const auto = renderer.shadowMap.autoUpdate
       renderer.shadowMap.autoUpdate = false
       const old = renderer.clippingPlanes
@@ -220,6 +231,7 @@ export class Sky {
       renderer.setRenderTarget(null)
       renderer.clippingPlanes = old
       renderer.shadowMap.autoUpdate = auto
+      renderer.shadowMap.needsUpdate = needs
       this.lake.visible = true
     }
   }

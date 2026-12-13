@@ -2,7 +2,17 @@ import { presets, economical, type Quality } from '../rendering/quality'
 import { Personal } from './personal'
 import { Garden } from './garden'
 import { Life } from './life'
-import { Vector3 } from 'three'
+import {
+  Vector3,
+  PMREMGenerator,
+  EquirectangularReflectionMapping,
+  type WebGLRenderTarget,
+  Mesh,
+  InstancedMesh,
+  Material,
+  Texture,
+} from 'three'
+import { paint } from '../assets/paint'
 import { Materials } from './models'
 import { buildCabin } from './cabin'
 import { furniture } from './interior'
@@ -19,6 +29,7 @@ export class View {
   house
   room
   sky
+  env?: WebGLRenderTarget
   forest
   life
   garden
@@ -51,6 +62,27 @@ export class View {
     this.personal = new Personal(scene, this.m, this.world)
     this.garden = new Garden(scene, this.m)
     this.life = new Life(scene, this.m)
+    if (
+      !economical(engine.renderer.getContext()) &&
+      engine.renderer.extensions.has('EXT_color_buffer_float')
+    ) {
+      const radiance = paint(256, (c) => {
+        const g = c.createLinearGradient(0, 0, 0, 256)
+        g.addColorStop(0, '#91b7e0')
+        g.addColorStop(0.46, '#ffeaca')
+        g.addColorStop(0.5, '#606c55')
+        g.addColorStop(1, '#483226')
+        c.fillStyle = g
+        c.fillRect(0, 0, 256, 256)
+      })
+      radiance.mapping = EquirectangularReflectionMapping
+      const baker = new PMREMGenerator(engine.renderer)
+      this.env = baker.fromEquirectangular(radiance)
+      scene.environment = this.env.texture
+      scene.environmentIntensity = 0.16
+      radiance.dispose()
+      baker.dispose()
+    }
     this.defaultPreset = economical(engine.renderer.getContext()) ? 'low' : 'balanced'
     this.quality(presets[this.defaultPreset])
     engine.renderer.toneMappingExposure = 1.14
@@ -99,6 +131,8 @@ export class View {
       }
     }
     this.personal.animate(this.t)
+    this.engine.scene.environmentIntensity =
+      0.045 + 0.12 * Math.max(0, Math.sin(((s.clock.minute - 360) / 720) * Math.PI))
     const p = camera.position
     this.garden.update(s, this.t)
     this.life.update(s, this.t, p, this.q.density)
@@ -119,6 +153,24 @@ export class View {
   }
   dispose() {
     this.sky.dispose()
+    this.env?.dispose()
+    const materials = new Set<Material>(),
+      textures = new Set<Texture>()
+    this.engine.scene.traverse((obj) => {
+      if (obj instanceof InstancedMesh) obj.dispose()
+      if (obj instanceof Mesh || 'geometry' in obj) {
+        const renderable = obj as Mesh
+        renderable.geometry?.dispose()
+        for (const m of Array.isArray(renderable.material) ? renderable.material : [renderable.material])
+          materials.add(m)
+      }
+    })
+    for (const m of materials) {
+      for (const v of Object.values(m)) if (v instanceof Texture) textures.add(v)
+      m.dispose()
+    }
+    for (const t of textures) t.dispose()
+    this.engine.scene.clear()
     this.engine.dispose()
   }
 }

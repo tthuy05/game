@@ -206,18 +206,35 @@ export function furniture(scene: T.Scene, m: Materials, c: Collision) {
     seat.finish()
   }
   for (const [x, z] of [
-    [-10, -12],
+    [-7.04, -12],
     [25, -36],
     [-25, -32],
     [0, -59],
   ]) {
-    const y = terrain(x, z)
+    const y = terrain(x + 2, z)
     b.rod(x + 2, y + 0.61, z, 0.15, 1.45, dark)
     b.box(x + 2, y + 1.21, z, 1.42, 0.27, 0.122, oak)
     b.beam(x + 1.94, y + 1.21, z + 0.08, x + 2.45, y + 1.21, z + 0.08, 0.033, ivory)
     for (const d of [-1, 1])
       b.beam(x + 2.45, y + 1.21, z + 0.08, x + 2.29, y + 1.21 + d * 0.091, z + 0.08, 0.034, ivory)
   }
+  // Clock and a pocket of afternoon light above the bookcase.
+  b.rod(-1.15, 4.25, -6.78, 0.63, 0.105, dark, m.wood, 0, Math.PI / 2)
+  b.rod(-1.15, 4.25, -6.71, 0.55, 0.046, ivory, m.solid, 0, Math.PI / 2)
+  b.beam(-1.15, 4.25, -6.673, -1.31, 4.35, -6.673, 0.022, dark)
+  b.beam(-1.15, 4.25, -6.673, -1.06, 4.44, -6.673, 0.018, dark)
+  for (let i = 0; i < 12; i++)
+    b.oval(
+      -1.15 + 0.233 * Math.sin(i * 0.524),
+      4.25 + 0.233 * Math.cos(i * 0.524),
+      -6.677,
+      0.019,
+      0.019,
+      0.015,
+      dark,
+    )
+  housePlant(b, -4.42, 1.65, 1.96, 1.35)
+  housePlant(b, 4.51, 1.65, 1.99, 1.19, '#bf865a')
   b.finish()
   const lamp = new T.PointLight(0xffba64, 17, 9, 1.55)
   lamp.position.set(2.49, 3.29, -5.93)

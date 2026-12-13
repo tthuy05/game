@@ -10,3 +10,4 @@
 2026-12-13T11:25:37.6940724Z · M07 · save progress with backups and import checks · npm run check and two save browser tests passed · Next M07 add photo album and relaxation
 2026-12-13T11:28:49.0595174Z · M07 · add photo album and quiet moments · npm run check and npm run test:e2e -- photo passed including image pixels and reload · Next M08 finish settings accessibility and mobile controls
 2026-12-13T11:30:57.9696394Z · M08 · add bilingual settings and touch checks · npm run check, three settings browser tests and Playwright shard discovery passed · Next M09 inspect eight camera presets and measure render intervals
+2026-12-13T11:36:01.9343637Z · M09 · refine lighting fire and forest details · 40 unit tests and 13 Chromium scenarios passed, inspected 8 views and menus, verified 18 asset families · Next M09 benchmark Balanced and High at 1080p

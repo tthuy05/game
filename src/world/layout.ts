@@ -38,6 +38,7 @@ export function floor(x: number, z: number) {
   if (Math.abs(x) < 5.16 && z > -7.12 && z <= 2.7) return 1.65
   if (Math.abs(x) < 1.54 && z > 2.7 && z < 3.9) return 1.5 - 0.15 * Math.floor((z - 2.7) / 0.4)
   if (Math.abs(x - 3) < 1.65 && z >= 21.48 && z < 22) return 0.33
+  if (plots.some((p) => Math.abs(x - p.x) < 0.85 && Math.abs(z - p.z) < 0.85)) return 1.285
   return dock(x, z) ? 0.48 : terrain(x, z)
 }
 export const pathDistance = (x: number, z: number) =>
@@ -79,6 +80,7 @@ export class Collision {
       (z > shore(x) - 0.4 && !dock(x, z))
     )
       return true
+    if (!this.closed && Math.abs(x + 0.77) < 0.055 + r && z < 0 && z > -1.56 - r) return true
     if (this.closed && Math.abs(x) < 0.84 + r && Math.abs(z) < 0.08 + r) return true
     return this.boxes.some(([cx, cz, w, d]) => Math.abs(x - cx) < w + r && Math.abs(z - cz) < d + r)
   }

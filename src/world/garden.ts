@@ -23,7 +23,7 @@ function crop(m: Materials, id: string) {
       const a = j * 2.4
       stalk.oval(
         x + 0.082 * cos(a),
-        z * 0 + 0.08 + j * h * 0.096,
+        0.08 + j * h * 0.096,
         z + 0.082 * sin(a),
         0.114,
         0.257,
