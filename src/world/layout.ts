@@ -11,6 +11,7 @@ export const plots = ['dawn', 'dew', 'sun', 'fern', 'berry', 'honey'].map((id, i
 }))
 export const shore = (x: number) =>
   26 + Math.sin(x * 0.16) * 2 - 9 * smooth(38, 80, Math.abs(x)) + Math.sin(x * 0.38) * 0.55
+export const tankSite = { x: 2.35, z: -0.925, y: 3.02, width: 2.72, depth: 1.02 }
 export const shoreSpot = { x: -15, z: shore(-15) - 1 }
 export const trail = (z: number) =>
   3 * smooth(3, 22, z) + 2.3 * Math.sin((z - 4) * 0.28) * smooth(3, 12, z) * smooth(24, 17, z)
@@ -99,6 +100,7 @@ export class Collision {
   }
 }
 export function structure(c: Collision) {
+  c.add(tankSite.x, tankSite.z, tankSite.width + 0.1, tankSite.depth + 0.09)
   c.add(-2.91, 0, 4.22, 0.24)
   c.add(2.91, 0, 4.22, 0.24)
   c.add(0, -7, 10, 0.28)

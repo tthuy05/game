@@ -700,3 +700,128 @@ button[data-act='chill'][aria-pressed='true'] {
     top: 3.85rem;
   }
 }
+
+.tank-title,
+.tank-panel {
+  position: absolute;
+  background: var(--dark);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  max-width: 94%;
+  padding: 0.65em 1em;
+}
+.tank-title {
+  left: max(1rem, env(safe-area-inset-left));
+  top: max(1rem, env(safe-area-inset-top));
+  display: flex;
+  align-items: center;
+  gap: 0.63em;
+  font-weight: 650;
+}
+.tank-title svg,
+.tank-label {
+  color: var(--gold);
+}
+.tank-title span {
+  font-size: 0.88em;
+  opacity: 0.86;
+  font-variant-numeric: tabular-nums;
+}
+.tank-panel {
+  bottom: max(3%, env(safe-area-inset-bottom));
+  max-height: 27%;
+  overflow: auto;
+  width: max-content;
+  max-width: min(96%, 56rem);
+  text-align: center;
+}
+.tank-label {
+  font-size: 0.9em;
+  line-height: 1.5;
+  font-weight: 600;
+  margin-bottom: 0.45em;
+}
+.tank-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38em;
+}
+.tank-panel select {
+  max-width: 100%;
+  padding: 0 0.6em;
+  border-color: var(--edge);
+  background: #1d3b35;
+}
+.tank-label span {
+  display: inline-block;
+  margin: 0.06em 0.65em;
+  white-space: nowrap;
+}
+.tank-buttons button:disabled {
+  box-shadow: none;
+  color: #d3dbd5;
+  background: transparent;
+  outline: none;
+  opacity: 0.68;
+}
+.tank-buttons .primary:enabled {
+  background: var(--gold);
+  color: var(--ink);
+}
+.aquarium ~ output {
+  top: 4%;
+  bottom: auto;
+}
+@media (max-width: 650px) {
+  .aquarium ~ output {
+    top: 13%;
+    max-width: 94%;
+  }
+  .tank-panel {
+    padding: 0.66em;
+    max-height: 40%;
+  }
+  .tank-panel select {
+    width: 100%;
+  }
+  .tank-title,
+  .tank-panel,
+  .fishing .activity {
+    font-size: 0.88rem;
+  }
+  .tank-buttons button,
+  .fishing .activity button {
+    padding: 0.5em 0.6em;
+  }
+  .tank-buttons {
+    gap: 0.13em;
+  }
+}
+@media (max-height: 500px) {
+  .tank-title {
+    padding: 0.4em 0.7em;
+    font-size: 0.83rem;
+    top: 6px;
+    left: 6px;
+  }
+  .tank-panel {
+    padding: 0.24em 0.48em;
+    bottom: 1%;
+    font-size: 0.84rem;
+    max-height: 30%;
+  }
+  .tank-label {
+    margin-bottom: 0;
+    max-height: 2.9em;
+    overflow: auto;
+  }
+  .tank-buttons button {
+    padding: 0.33em 0.69em;
+  }
+  .aquarium ~ output {
+    top: 1%;
+    max-width: 45%;
+  }
+}

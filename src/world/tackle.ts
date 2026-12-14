@@ -62,6 +62,11 @@ export class Tackle {
     this.line.frustumCulled = false
     this.root.add(this.line)
   }
+  cloneFish(id: string) {
+    const fish = this.catchModels.get(id)!.clone()
+    fish.visible = true
+    return fish
+  }
   private swim(t: number, p: T.Vector3, low: boolean) {
     for (const [i, fish] of this.shoal.entries()) {
       const bank = i >= 10,

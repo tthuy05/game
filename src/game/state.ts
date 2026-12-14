@@ -1,5 +1,6 @@
+import { species, changeStock, legacyFish, type Specimen, type FishStack } from './aquarium'
 import { spawn, plots, type Pose } from '../world/layout'
-export const species = ['perch', 'carp', 'trout', 'silver', 'glowfin']
+export { species }
 export const plants = ['daisy', 'lavender', 'sunflower', 'mint', 'berry', 'aster']
 export const recipes = { tea: 'mint', coffee: 'beans', cocoa: 'cacao' } as const
 export type Drink = keyof typeof recipes
@@ -57,6 +58,8 @@ export type Save = {
   }
   player: Pose
   bag: Bag
+  fishBag: FishStack[]
+  tank: Specimen[]
   garden: Plot[]
   decor: Record<string, Decoration>
   journal: { fish: Bag; plants: string[]; places: string[]; moments: string[] }
@@ -86,8 +89,8 @@ export function uniqueId(): string {
 export function newSave(name = 'Mơ'): Save {
   const now = new Date().toISOString()
   return {
-    schemaVersion: 2,
-    gameVersion: '1.1.0',
+    schemaVersion: 3,
+    gameVersion: '1.2.0',
     saveId: uniqueId(),
     createdAt: now,
     updatedAt: now,
@@ -95,6 +98,8 @@ export function newSave(name = 'Mơ'): Save {
     clock: { day: 1, minute: 492, speed: 1, freeze: false },
     sky: { id: 'clear', seed: 298, next: 730, cloud: 0.16, rain: 0, mist: 0.025, wind: 0.24, wet: 0 },
     player: spawn(),
+    tank: [],
+    fishBag: [],
     bag: {
       wood: 3,
       beans: 4,
@@ -115,11 +120,18 @@ export function newSave(name = 'Mơ'): Save {
     woodDay: 0,
   }
 }
-export function trade(s: Save, delta: Bag) {
+export function trade(s: Save, delta: Bag, specimen?: Specimen) {
+  let stock: FishStack[] | undefined
   for (const [id, n] of Object.entries(delta)) {
     const next = (s.bag[id] ?? 0) + n
     if (!items.includes(id) || !Number.isSafeInteger(next) || next < 0 || next > 999999) return false
+    if (species.includes(id)) {
+      stock ??= s.fishBag.map((x) => ({ ...x }))
+      const fish = specimen ?? legacyFish(s, id)
+      if (fish.id !== id || !changeStock(stock, fish, n)) return false
+    }
   }
+  if (stock) s.fishBag = stock
   for (const [id, n] of Object.entries(delta)) s.bag[id] = (s.bag[id] ?? 0) + n
   return true
 }

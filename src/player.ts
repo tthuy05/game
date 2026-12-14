@@ -9,6 +9,7 @@ export type Mode =
   | 'bag'
   | 'journal'
   | 'decor'
+  | 'tank'
   | 'fish'
   | 'brew'
   | 'read'

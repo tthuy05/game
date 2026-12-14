@@ -31,6 +31,19 @@ Nhìn xuống mặt nước từ bến gỗ hoặc chỗ đặt cần ở bờ h
 
 Nhạc piano mặc định bật sau thao tác đầu tiên. Nhấn **M** hoặc chạm nốt nhạc ngay cả khi đang câu. Trong **Cài đặt → Âm thanh**, bạn có thể đặt âm lượng nhạc riêng. Trình duyệt nhớ lựa chọn này cho lần sau. Tùy chọn **Chỉ nghe thiên nhiên** trong Phút thảnh thơi sẽ tạm ngắt nhạc.
 
+### Nuôi cá trong cabin
+
+Khi thu dây, chọn **Thả vào bể** để chuyển con cá vừa câu thẳng về nhà. Nếu chọn **Giữ cá**, bạn có thể chuyển sau. Khi bước vào cabin, nhìn sang trái cạnh cửa sổ, hướng vào bể rồi nhấn **E** hoặc chạm **Bể cá**.
+
+- **Thả vào bể** mở danh sách cá trong túi theo loài và chiều dài. Bể chứa tối đa 6 con.
+- **Cho ăn** rắc thức ăn trên mặt nước. Cá bơi lên đớp mồi. Không có hình phạt khi bạn vắng mặt.
+- **Đưa về túi** cho phép chọn từng con. Kỷ lục trong nhật ký vẫn được giữ.
+- Nhấn **H** để ngắm bể toàn màn hình, **Esc** để trở lại. Chỉnh tiếng thao tác ở **Cài đặt → Âm thanh → Hiệu ứng**.
+
+![Đàn cá trong bể cạnh cửa sổ](docs/screenshots/aquarium/school.jpg)
+
+Từ phiên bản 1.2.0, game ghi chiều dài khi câu. Các bản lưu cũ chỉ có số lượng và kỷ lục theo loài. Cá từ các bản đó được đánh dấu **≈** để phân biệt chiều dài ước tính.
+
 ## Chạy từ mã nguồn
 
 Cần Node.js 24, npm và trình duyệt WebGL2. Dùng một terminal tại thư mục gốc.
@@ -49,7 +62,7 @@ npm run preview
 
 Bộ kiểm tra gồm TypeScript strict, ESLint, Vitest, build Vite và kiểm tra tài nguyên. Playwright dùng cổng 4173 cho bản build và 5193 cho các bài kiểm tra cần đặt vị trí xuất phát. Trên Linux CI dùng `npx playwright install --with-deps chromium`. Máy có WebGL phần mềm sẽ chậm hơn GPU thật.
 
-Để chụp ảnh hoặc đo hiệu năng, chạy `npm run dev -- --port 5193` rồi chạy `node scripts/visual.mjs` hoặc `node scripts/visual.mjs --bench` ở terminal khác. Dữ liệu mới nằm trong `artifacts/visual`. Để kiểm tra phục hồi dữ liệu trong một hồ sơ trình duyệt riêng, dùng `node scripts/audit.mjs` khi bản preview đang chạy. Lệnh `node scripts/fish.mjs` dùng năm mẫu cá có chiều dài cố định để kiểm tra mô hình và chuyển động, sau đó lưu ảnh vào `artifacts/fishing`. Lệnh `node scripts/journey.mjs` kiểm tra một lượt chơi qua hai ngày, gồm cả giữ cá ở bến và thả cá bên bờ với kết quả câu ngẫu nhiên. Kịch bản này dùng chức năng nhập JSON để chuyển vị trí giữa các hoạt động. Lệnh `node scripts/sound.mjs` đo tín hiệu âm thanh khi thay đổi thời tiết, tắt tiếng và bật tắt riêng nhạc nền.
+Để chụp ảnh hoặc đo hiệu năng, chạy `npm run dev -- --port 5193` rồi chạy `node scripts/visual.mjs` hoặc `node scripts/visual.mjs --bench` ở terminal khác. Dữ liệu mới nằm trong `artifacts/visual`. Để kiểm tra phục hồi dữ liệu trong một hồ sơ trình duyệt riêng, dùng `node scripts/audit.mjs` khi bản preview đang chạy. Lệnh `node scripts/fish.mjs` dùng năm mẫu cá có chiều dài cố định để kiểm tra mô hình và chuyển động, sau đó lưu ảnh vào `artifacts/fishing`. Chạy `node scripts/aquarium.mjs` với bản preview để kiểm tra bể, thao tác chuyển cá, âm thanh và dữ liệu sau khi tải lại. Lệnh `node scripts/journey.mjs` kiểm tra một lượt chơi qua hai ngày, gồm cả giữ cá ở bến và thả cá bên bờ với kết quả câu ngẫu nhiên. Kịch bản này dùng chức năng nhập JSON để chuyển vị trí giữa các hoạt động. Lệnh `node scripts/sound.mjs` đo tín hiệu âm thanh khi thay đổi thời tiết, tắt tiếng và bật tắt riêng nhạc nền.
 
 ## Lưu dữ liệu và phát hành
 

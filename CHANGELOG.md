@@ -1,5 +1,11 @@
 # Little Cabin
 
+## 1.2.0 · 14 December 2026
+
+- Watch up to six fish swim in the planted cabin aquarium, feed them and move them between the tank and the bag.
+- Keep the species and length of each new catch. Older saves keep their quantities with estimated lengths marked by ≈.
+- Hear new cues for using the tank, casting, reeling, splashes, gardening, reading, lighting a fire, furniture, switches and taking photos. Adjust them with the Effects slider.
+
 ## 1.1.0 · 14 December 2026
 
 - Watch fish swim below the pier and by the shore. Each catch has the species markings and length shown in the journal.

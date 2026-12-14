@@ -25,6 +25,17 @@ reeling|Đang thu dây…|Reeling…
 release|Thả cá|Release
 releasing|Cá trở về hồ…|Back to the lake…
 keep|Giữ cá|Keep
+tank|Bể cá|Aquarium
+toTank|Thả vào bể|Add to tank
+toBag|Đưa về túi|Return to bag
+feedFish|Cho ăn|Feed
+inTank|Trong bể|In tank
+tankFull|Bể đã đầy|Tank full
+tankEmpty|Câu cá ở hồ rồi chọn Thả vào bể.|Catch a fish at the lake, then choose Add to tank.
+tankHint|Bể cá cạnh cửa sổ bên trái khi vào nhà.|Find the tank by the window on your left as you enter.
+fishEstimate|≈ Chiều dài ước tính từ bản lưu cũ|≈ Estimated length from an older save
+tankArrival|Đã thả vào bể|Added to the tank
+fishBag|Cá trong túi|Fish in your bag
 cancel|Hủy|Cancel
 sow|Gieo hạt|Sow seeds
 water|Tưới cây|Water

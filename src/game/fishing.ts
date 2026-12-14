@@ -1,5 +1,6 @@
 import { random } from '../math'
 import { species, trade, type Save } from './state'
+import { typicalLengths } from './aquarium'
 import { now } from './time'
 export const reelSeconds = 1.28
 export const releaseSeconds = 1.85
@@ -26,7 +27,10 @@ export class Fishing {
     let roll = this.draw() * weights.reduce((a, b) => a + b)
     const index = weights.findIndex((w) => (roll -= w) < 0)
     this.fish = species[index]
-    this.size = Math.floor((0.52 + this.draw() * 0.74) * [29, 58, 43, 13, 39][index])
+    this.size = Math.floor((0.52 + this.draw() * 0.74) * typicalLengths[index])
+  }
+  get specimen() {
+    return { id: this.fish, size: this.size, estimated: false }
   }
   cancel() {
     this.phase = 'idle'
@@ -52,7 +56,7 @@ export class Fishing {
     if (this.phase === 'bite' && auto && this.elapsed > 0.88) this.reel()
     if (this.phase === 'releasing' && this.elapsed >= releaseSeconds) this.cancel()
     if (this.phase === 'reeling' && this.elapsed >= reelSeconds) {
-      if (!trade(s, { [this.fish]: 1 })) {
+      if (!trade(s, { [this.fish]: 1 }, this.specimen)) {
         this.cancel()
         return
       }
@@ -63,7 +67,7 @@ export class Fishing {
     }
   }
   release(s: Save) {
-    if (this.phase !== 'result' || !trade(s, { [this.fish]: -1 })) return false
+    if (this.phase !== 'result' || !trade(s, { [this.fish]: -1 }, this.specimen)) return false
     this.phase = 'releasing'
     this.elapsed = 0
     return true

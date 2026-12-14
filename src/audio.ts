@@ -100,14 +100,91 @@ export class Sound {
   effect(id: string, pan = 0) {
     const hit = (f: number, b: number, d: number, g: number, n = false) =>
       this.play('sfx', f, b, d, g, 0, n, pan)
-    if (id === 'cat' || id === 'bowl') {
+    const after = (delay: number, f: number, end: number, d: number, level: number, noise = false) =>
+      this.play('sfx', f, end, d, level, delay, noise, pan)
+    // Layer brief filtered transients with quieter resonances. No samples
+    // or extra audio contexts are needed, and every cue uses the Effects bus.
+    if (id === 'stock' || id === 'splash' || id === 'retrieve' || id === 'land') {
+      const dip = id === 'retrieve' || id === 'land'
+      hit(dip ? 640 : 1560, dip ? 2800 : 240, 0.48, 0.37, true)
+      hit(dip ? 105 : 240, dip ? 195 : 78, 0.2, 0.076)
+      for (let i = 0; i < 6; i++) {
+        const p = 310 + this.r() * 540
+        after(0.06 + i * (dip ? 0.105 : 0.053), p, p * 1.84, 0.108, 0.048)
+      }
+    } else if (id === 'tank') {
+      hit(1130, 1128, 0.34, 0.038)
+      after(0.07, 1696, 1695, 0.45, 0.018)
+      after(0.18, 410, 749, 0.16, 0.035)
+    } else if (id === 'feedFish') {
+      for (let i = 0; i < 5; i++) {
+        after(0.057 * i, 4800, 1350, 0.065, 0.127, true)
+        const p = 610 + this.r() * 540
+        after(0.29 + i * 0.089, p, p * 1.56, 0.103, 0.038)
+      }
+    } else if (id === 'reel') {
+      hit(620, 1830, 1.17, 0.124, true)
+      for (let i = 0; i < 12; i++)
+        after(0.055 * i + 0.0028 * i * i, 1940 - i * 36, 395, 0.053, 0.26, true)
+      after(0.26, 261, 81, 0.28, 0.071)
+    } else if (id === 'cast') {
+      hit(580, 4100, 0.53, 0.19, true)
+      after(0.69, 2200, 395, 0.29, 0.31, true)
+      after(0.71, 312, 127, 0.18, 0.078)
+      after(0.81, 570, 1132, 0.13, 0.051)
+    } else if (id === 'cup' || id === 'kettle') {
+      hit(1280, 1274, 0.37, 0.045)
+      hit(2192, 2187, 0.27, 0.021)
+      after(0.13, 855, 850, 0.38, 0.048)
+    } else if (
+      id === 'sow' ||
+      id === 'harvest' ||
+      id === 'shelf' ||
+      id === 'curtain' ||
+      id === 'bed' ||
+      id === 'journal'
+    ) {
+      const leaf = id === 'harvest' || id === 'sow'
+      hit(leaf ? 3200 : 1700, 370, 0.38, 0.29, true)
+      after(0.104, 440, leaf ? 4700 : 2180, 0.24, 0.2, true)
+      if (leaf) after(0.18, id === 'sow' ? 176 : 515, 104, 0.1, 0.06)
+    } else if (id === 'fire' || id === 'camp') {
+      hit(4900, 527, 0.24, 0.28, true)
+      after(0.09, 477, 109, 0.87, 0.54, true)
+      for (let i = 0; i < 3; i++) after(0.16 + 0.13 * i, 2900, 877, 0.075, 0.19, true)
+    } else if (id === 'lamp' || id === 'porch' || id === 'radio' || id === 'shutter') {
+      hit(3430, 583, 0.067, 0.296, true)
+      after(id === 'shutter' ? 0.141 : 0.055, 1590, 491, 0.08, 0.23, true)
+      after(0.041, 659, 260, 0.059, 0.048)
+    } else if (
+      [
+        'place',
+        'woodpile',
+        'desk',
+        'bag',
+        'keep',
+        'stand',
+        'reading',
+        'porchSeat',
+        'jetty',
+        'log',
+        'lookout',
+      ].includes(id)
+    ) {
+      hit(835, 105, 0.235, 0.33, true)
+      hit(165, 77, 0.18, 0.089)
+      after(0.105, 260, 132, 0.17, 0.051)
+      if (id === 'keep' || id === 'bag') after(0.084, 4600, 852, 0.26, 0.153, true)
+    } else if (id === 'sleep') {
+      for (let i = 0; i < 3; i++) after(i * 0.14, [392, 494, 659][i], [392, 494, 659][i], 0.94, 0.048)
+    } else if (id === 'cat' || id === 'bowl') {
       hit(490, 770, 0.23, 0.064)
       this.play('sfx', 770, 404, 0.4, 0.047, 0.18, false, pan)
       hit(92, 76, 0.82, 0.12, true)
     } else if (id === 'door') {
       hit(199, 115, 0.29, 0.052)
       hit(780, 110, 0.29, 0.48, true)
-    } else if (id === 'pour' || id === 'water' || id === 'cast' || id === 'sip') {
+    } else if (id === 'pour' || id === 'water' || id === 'sip') {
       hit(3200, 780, 0.82, 0.28, true)
       for (let j = 0; j < 6; j++) this.play('sfx', 343 + this.r() * 210, 1100, 0.13, 0.031, j * 0.087)
     } else if (id === 'bite' || id === 'reward') {

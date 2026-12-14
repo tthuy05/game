@@ -1,3 +1,4 @@
+import { legacyFish, capacity } from '../game/aquarium'
 import { items, newSave, plants, skies, species, type Save } from '../game/state'
 import { places } from '../game/spots'
 import { plots, spawn, dock, shore } from '../world/layout'
@@ -46,12 +47,20 @@ export function validate(raw: unknown): Save {
     s.house.curtain ??= false
     for (const v of Object.values(s.decor)) if (v.item === 'planter') v.item = 'pot'
   }
+  if (s.schemaVersion === 2) {
+    s.schemaVersion = 3
+    s.gameVersion = ref.gameVersion
+    s.tank = []
+    s.fishBag = species
+      .filter((id) => s.bag[id] > 0)
+      .map((id) => ({ ...legacyFish(s, id), count: s.bag[id] }))
+  }
   // Inventory expands with every new crop, fish, drink and reward.
   // Require starter keys but validate every stack against the complete item registry below.
   checkShape(s, { ...ref, bag: {} })
   for (const id of Object.keys(ref.bag)) assert(Object.hasOwn(s.bag, id))
   assert(
-    s.schemaVersion === 2 &&
+    s.schemaVersion === 3 &&
       s.worldSeed === 727 &&
       s.gameVersion.length <= 24 &&
       s.saveId.length <= 80 &&
@@ -79,6 +88,21 @@ export function validate(raw: unknown): Save {
   if (Math.abs(p.x) > 83 || p.z < -85 || p.z > 37 || (p.z > shore(p.x) - 0.4 && !dock(p.x, p.z)))
     s.player = spawn()
   for (const [id, n] of Object.entries(s.bag)) assert(items.includes(id) && range(n, 0, 999999, true))
+  assert(s.tank.length <= capacity)
+  const totals: Record<string, number> = {}
+  const keys = new Set<string>()
+  const fishShape = { id: '', size: 0, estimated: false }
+  for (const f of s.fishBag) {
+    checkShape(f, { ...fishShape, count: 1 })
+    assert(species.includes(f.id))
+    const key = [f.id, f.size, f.estimated].join('-')
+    assert(!keys.has(key) && range(f.count, 1, 999999, true))
+    keys.add(key)
+    totals[f.id] = (totals[f.id] ?? 0) + f.count
+  }
+  for (const f of s.tank) checkShape(f, fishShape)
+  for (const f of [...s.tank, ...s.fishBag]) assert(species.includes(f.id) && range(f.size, 1, 73, true))
+  for (const id of species) assert((totals[id] ?? 0) === (s.bag[id] ?? 0))
   assert(s.garden.length === plots.length)
   s.garden.forEach((v, i) => {
     checkShape(v, ref.garden[i])

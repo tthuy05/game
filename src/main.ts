@@ -23,6 +23,9 @@ import { recipes, trade, type Drink } from './game/state'
 import { water, sow, harvest } from './game/garden'
 import { plants } from './game/state'
 import { Fishing, splashSeconds } from './game/fishing'
+import { Aquarium } from './world/aquarium'
+import { capacity, stockTank, retrieve } from './game/aquarium'
+import { aquariumPanel, fishLabel } from './ui/aquarium'
 import { Tackle } from './world/tackle'
 import { Sound } from './audio'
 import { sleep, tick, blend, weather } from './game/time'
@@ -69,6 +72,8 @@ class Game {
   sip = 0
   stir = 0
   tackle: Tackle
+  aquarium: Aquarium
+  tankTab: 'watch' | 'stock' | 'retrieve' = 'watch'
   autoFish = false
   slot = 'mat'
   draft: Decoration = { item: 'rug', variant: 0, rotation: 0 }
@@ -118,6 +123,7 @@ class Game {
       { signal: this.handlers.signal },
     )
     this.tackle = new Tackle(view.engine.scene, view.m, view.house.rods)
+    this.aquarium = new Aquarium(view.engine.scene, view.m, this.tackle)
     this.input = new Input(
       canvas,
       view.world,
@@ -498,7 +504,7 @@ class Game {
         )
         break
       case 'dialog':
-        html = this.panel('about', `<p>Little Cabin · 1.1.0</p><p>${t('credits')}</p>`)
+        html = this.panel('about', `<p>Little Cabin · 1.2.0</p><p>${t('credits')}</p>`)
         break
       case 'photo': {
         ui.classList.remove('shade')
@@ -602,6 +608,15 @@ class Game {
             .join(''),
         )
         break
+      case 'tank':
+        ui.className = 'playing aquarium'
+        html =
+          aquariumPanel(this.s, t, this.tankTab) +
+          '<div class="bar">' +
+          this.musicButton() +
+          b('back', 'close', 'round') +
+          '</div>'
+        break
       case 'fish': {
         ui.className = 'playing'
         ui.classList.add('fishing')
@@ -611,7 +626,7 @@ class Game {
           html = '<div class="activity" role="status">' + t('releasing') + '</div>'
           break
         }
-        html = `<div class="bar">${this.musicButton()}</div><div class="activity"><strong>${icon('fish')} ${done ? t(f.fish) + ' · ' + f.size + ' cm' : t(f.phase)}</strong>${done ? b('release') : f.phase === 'bite' ? b('reel', 'reel', 'primary') : ''}${b('back', done ? 'keep' : 'cancel')}</div>`
+        html = `<div class="bar">${this.musicButton()}</div><div class="activity"><strong>${icon('fish')} ${done ? t(f.fish) + ' · ' + f.size + ' cm' : t(f.phase)}</strong>${done ? b('release') : f.phase === 'bite' ? b('reel', 'reel', 'primary') : ''}${done ? b('toTank', this.s.tank.length >= capacity ? 'tankFull' : 'toTank', '', this.s.tank.length >= capacity) : ''}${b('back', done ? 'keep' : 'cancel')}</div>`
         break
       }
       case 'sleep':
@@ -655,7 +670,7 @@ class Game {
               .filter(([id, n]) => n && (!cat || cat.includes(id)))
               .map(([id, n]) => `<div title="${t(id)}">${t(id)} <strong>× ${n}</strong></div>`)
               .join('') || t('empty')
-          }</div>`,
+          }</div>${this.filter === 'fish' ? '<p>' + t('tankHint') + '</p>' + this.s.fishBag.map((f) => fishLabel(f, t) + ' × ' + f.count).join(' • ') + (this.s.fishBag.some((f) => f.estimated) ? '<small>' + t('fishEstimate') + '</small>' : '') : ''}`,
         )
         break
       }
@@ -677,12 +692,12 @@ class Game {
       if (mode === 'play') this.show('pause')
       return
     }
-    if (key === 'KeyM' && ['menu', 'play', 'fish', 'seat', 'pause', 'photo'].includes(mode)) {
+    if (key === 'KeyM' && ['menu', 'play', 'fish', 'tank', 'seat', 'pause', 'photo'].includes(mode)) {
       void this.audio.enable().catch(() => this.note(this.t('silent')))
       this.action('chill')
       return
     }
-    if (key === 'KeyH' && ['photo', 'relax', 'seat'].includes(mode)) {
+    if (key === 'KeyH' && ['photo', 'relax', 'seat', 'tank'].includes(mode)) {
       ui.classList.toggle('hidden')
       return
     }
@@ -695,9 +710,9 @@ class Game {
     }
     if (mode === 'play') {
       if (key === 'KeyE') this.action('use')
-      if (key === 'KeyI' || key === 'Tab') this.show('bag')
+      if (key === 'KeyI' || key === 'Tab') this.action('bag')
       if (key === 'KeyF') this.action('photo')
-      if (key === 'KeyJ') this.show('journal')
+      if (key === 'KeyJ') this.action('journal')
       if (key === 'KeyB') this.action('decor')
       if (key === 'KeyH') ui.classList.toggle('hidden')
     } else if (mode === 'bag' && key === 'KeyI') this.show('play')
@@ -784,6 +799,7 @@ class Game {
         ui.querySelector<HTMLInputElement>('input[type=file]')?.click()
         break
       case 'journal':
+        this.audio.effect('journal')
         this.show('journal')
         break
       case 'decor':
@@ -797,12 +813,14 @@ class Game {
         )
           return this.note(this.t('move'))
         if (arrange(this.s, this.slot, this.draft)) {
+          this.audio.effect('place')
           this.reward('decorate')
           this.show('decor')
         }
         break
       case 'remove':
         if (arrange(this.s, this.slot)) {
+          this.audio.effect('place')
           this.show('play')
           this.note(this.t('bag'))
         }
@@ -832,6 +850,7 @@ class Game {
         this.show(this.mode)
         break
       case 'sleep':
+        this.audio.effect('sleep')
         sleep(this.s)
         this.reward('sleep')
         this.show('play')
@@ -866,6 +885,7 @@ class Game {
         break
       case 'pause':
       case 'bag':
+        if (cmd === 'bag') this.audio.effect('bag')
         this.show(cmd)
         break
       case 'menu':
@@ -896,7 +916,49 @@ class Game {
         } else this.show('brew')
         break
       }
+      case 'toTank':
+        if (
+          this.mode === 'fish' &&
+          this.fish.phase === 'result' &&
+          stockTank(this.s, this.fish.specimen)
+        ) {
+          this.fish.cancel()
+          this.dirty()
+          this.show('play')
+          this.audio.effect('stock')
+          this.note(this.t('tankArrival') + ' · ' + this.t('tankHint'))
+        }
+        break
+      case 'feedFish':
+        if (this.mode === 'tank' && this.s.tank.length) {
+          this.aquarium.feed(this.view.t)
+          this.audio.effect('feedFish')
+        }
+        break
+      case 'stock':
+      case 'retrieve':
+      case 'watchTank':
+        if (this.mode !== 'tank') return
+        this.tankTab = cmd === 'watchTank' ? 'watch' : cmd
+        this.show('tank')
+        ui.querySelector('select')?.focus()
+        break
+      case 'transfer': {
+        const choice = ui.querySelector<HTMLSelectElement>('select[name=specimen]')
+        if (this.mode !== 'tank' || !choice || this.tankTab === 'watch') return
+        const i = choice.selectedIndex,
+          added = this.tankTab === 'stock'
+        const fish = added ? this.s.fishBag[i] : this.s.tank[i]
+        if (!fish || !(added ? stockTank(this.s, fish) : retrieve(this.s, i))) return
+        this.dirty()
+        this.audio.effect(this.tankTab)
+        this.tankTab = 'watch'
+        this.show('tank')
+        this.note(fishLabel(fish, this.t) + ' · ' + this.t(added ? 'tankArrival' : 'bag'))
+        break
+      }
       case 'reel':
+        if (this.fish.phase === 'bite') this.audio.effect('reel')
         this.fish.reel()
         this.show('fish')
         break
@@ -904,6 +966,8 @@ class Game {
         if (this.fish.release(this.s)) this.show('fish')
         break
       case 'back':
+        if (this.mode === 'tank' && this.tankTab !== 'watch') return this.action('watchTank')
+        if (this.mode === 'fish' && this.fish.phase === 'result') this.audio.effect('keep')
         if (this.mode === 'settings') return this.show(this.running ? 'pause' : 'menu')
         if (this.mode === 'album') return this.show(this.albumReturn)
         if (this.mode === 'photo' || this.mode === 'relax') {
@@ -923,6 +987,7 @@ class Game {
         )
         break
       case 'stand':
+        this.audio.effect('stand')
         this.seat = ''
         this.input.place(this.s.player)
         this.show('play')
@@ -955,12 +1020,14 @@ class Game {
         }
         if (cmd.startsWith('make:') && this.brew.choose(this.s, cmd.slice(5) as Drink)) this.show('brew')
         if (cmd.startsWith('read:')) {
+          this.audio.effect('shelf')
           this.page = Number(cmd.slice(5))
           this.show('read')
         }
         if (cmd.startsWith('sow:')) {
           const p = this.s.garden.find((p) => p.id === this.target)
           if (p && sow(this.s, p, cmd.slice(4))) {
+            this.audio.effect('sow')
             this.note(this.t(p.seed))
             this.reward('sow')
           }
@@ -974,6 +1041,7 @@ class Game {
   }
   start(save: Save) {
     this.s = save
+    this.aquarium.reset()
     this.stir = this.sip = 0
     this.s.clock.speed = this.prefs.timescale
     this.running = this.active = true
@@ -1005,7 +1073,12 @@ class Game {
       p = this.input.pose,
       t = this.t
     const side = (spot.z - p.z) * Math.sin(p.yaw) - (spot.x - p.x) * Math.cos(p.yaw)
-    this.audio.effect(id, Math.max(-0.8, Math.min(0.8, side / 2.94)))
+    if (id !== 'dockFish' && id !== 'bankFish' && !this.s.garden.some((p) => p.id === id))
+      this.audio.effect(id, Math.max(-0.8, Math.min(0.8, side / 2.94)))
+    if (id === 'tank') {
+      this.tankTab = 'watch'
+      return this.show('tank')
+    }
     if (id === 'desk') return this.action('decor')
     if (id === 'cat' || id === 'bowl') {
       this.view.personal.cat.care(this.s, id === 'bowl')
@@ -1018,6 +1091,7 @@ class Game {
       if (!plot.seed) return this.show('garden')
       const seed = plot.seed
       if (harvest(this.s, plot)) {
+        this.audio.effect('harvest')
         this.note(t(seed) + ' +2')
         this.reward('harvest')
       } else if (water(this.s, plot)) {
@@ -1077,14 +1151,16 @@ class Game {
       this.fish.step(this.s, dt, this.autoFish)
       if (prev === 'releasing' && elapsed < splashSeconds && this.fish.elapsed >= splashSeconds) {
         this.tackle.splashRipple(this.fish, this.view.sky)
-        this.audio.effect('water')
+        this.audio.effect('splash')
       }
       if (prev !== this.fish.phase) {
         if (this.fish.phase === 'result') {
+          this.audio.effect('land')
           this.reward('catch')
           this.dirty()
         }
         if (this.fish.phase === 'bite') this.audio.effect('bite')
+        if (this.fish.phase === 'reeling') this.audio.effect('reel')
         this.show(this.fish.phase === 'idle' ? 'play' : 'fish')
       }
     }
@@ -1163,6 +1239,8 @@ class Game {
       cam.position.set(a.x + (exterior ? 0.4 : 0.6), a.y + 1.07, a.z + dz)
       cam.lookAt(a.x + ((exterior ? -0.64 : dz < 0 ? 0.81 : -0.82) * cam.aspect) / 1.5, a.y + 0.25, a.z)
     }
+    if (this.mode === 'tank') this.aquarium.focus(this.view.engine.camera)
+    this.aquarium.update(this.s.tank, this.view.t, this.view.engine.camera)
     this.tackle.update(
       this.fish,
       this.view.engine.camera,

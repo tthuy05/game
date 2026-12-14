@@ -1,3 +1,16 @@
+# Little Cabin 1.2.0 verification
+
+14 December 2026 · Windows · Node 24.20.0 · Chromium · Project path /game/
+
+- `npm ci` installed the lockfile with no reported vulnerabilities. `npm run check` passed strict TypeScript, ESLint, 55 unit cases in 12 files, 21 asset families, production build and size checks. Estimated transfer is 194 KiB gzipped.
+- `npm run test:e2e` passed 19 of 19 cases with `BASE_PATH=/game/`, including sending a natural catch directly to the tank, feeding, saving, reloading and retrieving it.
+- Inventory tests cover distinct lengths of the same species, repeated identical catches, release, transfer, full tanks, invalid stock counts, migration and export. Camera and layout tests cover the cabinet, swimming clearance, curtain reach and the entrance.
+- `node scripts/aquarium.mjs` imports a controlled roster through the public save importer and operates the UI. The tank accepted six fish of five species. Moving the 37 cm carp back left the 54 cm carp in the tank, including after reload and reimport. A Web Audio analyser measured the output for tank opening, stocking, feeding and retrieval with the other buses down. Setting Effects to zero reduced the measured peak below 0.00001.
+- An isolated 1.1.0 save resumed in the preview. A new 32 cm trout retained its exact length. The old carp showed an estimate, and its 66 cm journal record survived. The player position was changed via the public JSON importer for travel between the pier and the cabin.
+- Physical phones and Apple Safari remain unverified. Portrait evidence uses a 390 × 844 Chromium viewport.
+
+[Cabin](screenshots/aquarium/cabin.jpg) · [Empty tank](screenshots/aquarium/empty.jpg) · [Six fish](screenshots/aquarium/school.jpg) · [Feeding](screenshots/aquarium/feed.jpg) · [Portrait](screenshots/aquarium/phone.jpg) · [Selection](screenshots/aquarium/select.jpg) · [Viewing without controls](screenshots/aquarium/watch.jpg)
+
 # Little Cabin 1.1.0 verification
 
 14 December 2026 · Windows · Node 24.20.0 · Chromium · Project path /game/

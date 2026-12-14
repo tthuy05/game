@@ -1,4 +1,4 @@
-import { inside, terrain, floor, plots, shoreSpot, type Pose } from '../world/layout'
+import { inside, terrain, floor, plots, tankSite, shoreSpot, type Pose } from '../world/layout'
 export const seats: Record<string, Pose> = {
   porchSeat: { x: 3.48, z: 1.21, yaw: -0.05, pitch: -0.12 },
   reading: { x: -2.2, z: -3.06, yaw: -1.05, pitch: -0.19 },
@@ -24,7 +24,8 @@ export const spots = [
   spot('kettle', 4.28, -3.5, 1.21),
   spot('fire', -4, -1.91, 0.88),
   spot('camp', 13, 14, 0.45),
-  spot('curtain', 2.8, -0.16, 1.46),
+  spot('tank', tankSite.x, tankSite.z - 0.49, 1.38),
+  spot('curtain', 3.93, -0.33, 2.21),
   spot('desk', 2.03, -6.27, 0.68),
   spot('bowl', -1.89, -0.61, 0.18),
   spot('dockFish', 3, 36.45, 0.77),
