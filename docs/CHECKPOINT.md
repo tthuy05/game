@@ -1,24 +1,28 @@
 # Current checkpoint
-- Updated 2026-12-14T05:38:59.0878734Z on main
-- Last verified push before this update — 26eba18
-- M12 VERIFYING. Code for 1.1.0 ready for the main branch CI and Pages pipeline. Last verified deployment is 3256404 for 1.0.0.
+- Updated 2026-12-14T05:50:19.6367115Z on main
+- Last code commit verified and pushed before this documentation change — f780a2a8c4f4744043b48e1e3290fa94a9c7e506
+- M12 DONE. Little Cabin 1.1.0 deployed to https://tthuy05.github.io/game/ through GitHub run 49221026751 and deployment 8526667197.
 
 ## Work completed since previous checkpoint
-Five species, underwater schools, actual catch length, articulated motion, release, a clear bank view, a music switch and independent volume.
+Verified the 3D fishing and music update on Pages. An isolated save from 1.0.0 resumed at the pier. Live tests covered keeping, releasing, persistence across reload, music, recovery and multiple browser engines.
 
 ## Relevant files and symbols
-- src/world/fish.ts and tackle.ts build and animate the fish. src/game/fishing.ts owns the catch and release.
-- src/music.ts schedules the original piano loop. Preferences and shortcuts are wired through src/main.ts.
-- scripts/fish.mjs, journey.mjs and sound.mjs exercise rendering, transactions and audio.
+- src/game/fishing.ts reserves the catch and updates the journal. src/world/fish.ts and tackle.ts handle the five species, scaling and animation.
+- src/music.ts schedules the original piano arrangement. Preferences and shortcuts are wired through src/main.ts.
+- docs/QA_REPORT.md, PERFORMANCE.md and DEPLOYMENT.md link the evidence. See docs/screenshots/fishing for live and fixture captures.
 
 ## Checks
-PASS npm ci, npm run check, 50 unit cases, 20 asset families, 189 KiB compressed estimate. PASS npm run test:e2e with 18 cases under /game/. All five visual fixtures, preview journey and audio test passed. See docs/QA_REPORT.md.
+- PASS npm ci, npm run check, 50 unit tests, 20 asset families, 189 KiB compressed estimate.
+- PASS npm run test:e2e, 18 cases at root and 18 at /game/. All five species passed scripts/fish.mjs.
+- PASS six CI shards, Pages build and publish, five HTTP 200 and SHA-256 comparisons.
+- PASS ten public Chromium cases, journey, sound and recovery tests. Edge, Firefox and WebKit desktop smoke passed.
+- 1080p pier view averaged 60.07 FPS on Balanced and 30.03 on Low on RTX 3050 Laptop.
 
 ## Uncommitted changes and risks
-This update includes source, tests and screenshots. Hardware phone performance remains unverified.
+Release evidence and documentation only. Native mobile devices and Apple Safari remain unverified. Browser saves are local to the device and origin.
 
 ## Active blockers
 None.
 
 ## Next ready tasks in order
-Check the new main CI run and Pages deployment, verify live hashes, then rerun browser, journey and sound tests against https://tthuy05.github.io/game/. Update release evidence.
+No remaining M12 tasks. For new changes check git status and read the relevant QA procedures.

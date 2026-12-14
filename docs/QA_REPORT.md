@@ -3,12 +3,24 @@
 14 December 2026 · Windows · Node 24.20.0 · Chromium · Project path /game/
 
 - A clean install and `npm run check` passed. TypeScript, ESLint, 50 unit tests in 11 files, 20 asset families and the production build passed. The transfer estimate is 189 KiB compressed.
-- `npm run test:e2e` passed all 18 cases on /game/. Coverage includes keeping a fish at the pier, releasing at the bank, music preferences across reload, the M key, touch gestures, recovery and saves.
+- `npm run test:e2e` passed all 18 cases at root and all 18 on /game/. Coverage includes keeping a fish at the pier, releasing at the bank, music preferences across reload, the M key, touch gestures, recovery and saves.
 - `node scripts/fish.mjs` controls the species and length on the development server. It inspects the visible model, uniform scale, screen projection, label and varying tail weights. Each model passed. The caught carp also moved during release. The screenshots are rendered frames from the game.
+- Two additional bank fixtures passed with reduced motion, 120% font size and a 55 degree field of view. A [73 cm carp](screenshots/fishing/portrait.jpg) fits at 360 × 800, and a [6 cm silver](screenshots/fishing/landscape.jpg) is visible at 800 × 360. These runs used emulated viewports. Physical phone performance and native Safari remain unverified.
+- [Measurements at the pier](PERFORMANCE.md) averaged 60.07 FPS on Balanced and 30.03 FPS on Low over 30 seconds each on an RTX 3050 Laptop at 1080p.
 - `node scripts/journey.mjs` uses regular catch selection. On Low, keeping an 11 cm silver at the pier and releasing a 59 cm carp at the bank left one fish after reload and both records in the journal. The same session harvested flowers, brewed coffee, placed a rug, took a photo and exported progress on the second day.
 - `node scripts/sound.mjs` checked the master output after a gesture. The preview measured 0.0154 RMS for music alone, zero with music off and 0.0194 after pressing M. Master mute also produced zero. These are individual samples, not volume targets.
 
 [Swimming](screenshots/fishing/swim.jpg) · [Lifting](screenshots/fishing/haul.jpg) · [Carp](screenshots/fishing/carp.jpg) · [Perch](screenshots/fishing/perch.jpg) · [Trout](screenshots/fishing/trout.jpg) · [Moonfin](screenshots/fishing/glowfin.jpg) · [Silver in portrait](screenshots/fishing/silver.jpg) · [Release](screenshots/fishing/return.jpg) · [Splash](screenshots/fishing/splash.jpg) · [Bank on Low](screenshots/fishing/bank.jpg)
+
+## Public deployment of 1.1.0
+
+- [Run 49221026751](https://github.com/tthuy05/game/actions/runs/49221026751) passed six test shards, build and publication for f780a2a. The [live game](https://tthuy05.github.io/game/) served five files with HTTP 200. All SHA-256 hashes matched local output.
+- Ten Chromium scenarios passed against Pages, including reload, touch rotation, music toggle, preferences, photo, save, recovery, movement, pause and door interactions.
+- An isolated session saved on the 1.0.0 site resumed at the pier on 1.1.0. Its Low preset and cat name survived. Turning music off on the cast and on again with M during the bite worked, then the player kept a [51 cm lake trout](screenshots/fishing/live-upgrade.jpg).
+- A separate two-day journey kept a [13 cm silver](screenshots/fishing/live-pier.jpg) at the pier and released a [16 cm silver](screenshots/fishing/live-bank.jpg) at the bank. The export after reload contained one fish, the 16 cm personal record and eight milestones.
+- With all other channels at zero, the public build measured 0.0161 RMS with music on, zero after clicking the music switch and 0.0194 after pressing M. Master mute also produced zero.
+
+- Desktop Edge 159.0.4402.55, Firefox 162.0 and WebKit 27.2 on Windows passed load, new game, movement input, pause, save, reload and continue. The Chromium audit passed pointer lock, decor reload, album, conflict handling, backup restore, three restarts, quota simulation, WebGL context loss and recovery. It reported no HTTP or runtime errors.
 
 # Little Cabin 1.0.0 verification
 

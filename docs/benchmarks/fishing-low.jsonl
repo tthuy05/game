@@ -1,0 +1,2 @@
+{"date":"2026-12-14T05:40:48.786Z","commit":"f780a2a","gpu":"ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025A2) Direct3D11 vs_5_0 ps_5_0, D3D11)","browser":"160.0.8195.19","width":1920,"height":1080,"duration":30000,"seed":727}
+{"name":"lake","cam":[3,2.12,35,3,0,39.8],"hour":8.4,"sky":"clear","fov":69,"preset":"low","photo":false,"calls":75,"triangles":181870,"geometries":64,"textures":29,"frames":900,"fps":30.03,"median":33.3,"p95":35.8,"p99":37.8}
