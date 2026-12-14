@@ -1,6 +1,8 @@
 # Static deployment
 
-The repository is tthuy05/game. Pages is configured for GitHub Actions. Its API returned [the project site](https://tthuy05.github.io/game/). Check the QA report for the verified revision.
+[Play Little Cabin](https://tthuy05.github.io/game/) · [Repository](https://github.com/tthuy05/game) · [Build and deployment](https://github.com/tthuy05/game/actions/runs/49123569312)
+
+GitHub Pages deployment 8514311364 published commit `325640480ebd75e94f7f3d6839080c13d89ee255` from main on 13 December 2026 at 21:54:20 in Vietnam (UTC+7). All six CI shards, the Pages build and publish job succeeded. The Vite step took 138 ms and estimated 182 KiB compressed across the build. On 14 December, the public index, JavaScript, CSS, favicon and Three.js notice returned HTTP 200 and matched the SHA-256 digests of all five local files built with `BASE_PATH=/game/`. See the [QA report](QA_REPORT.md) for browser evidence.
 
 ## Pipeline
 

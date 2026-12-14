@@ -1,23 +1,23 @@
 # Current checkpoint
-- Updated 2026-12-13T14:46:59.8686542Z on main
-- Last verified revision c8c95a2, last pushed c8c95a2 before this checkpoint
-- Release status — M10 VERIFYING
-- Exact next action — M10 verify the current run, HTTP responses and browser gameplay, then finish M11.
+- Updated 2026-12-14T05:17:08.1591458Z on main
+- Verified and pushed code 325640480ebd75e94f7f3d6839080c13d89ee255
+- M10 DONE. Deployed at https://tthuy05.github.io/game/
+- M11 VERIFYING. Finish cross-browser checks and the QA record, then tag the verified release.
 
 ## Work completed since previous checkpoint
-Added the Pages workflow after six test shards and production browser checks.
+GitHub Actions run 49123569312 passed all six shards. Pages deployment 8514311364 succeeded. Public HTML, CSS, JS, SVG and license match the /game/ build.
 
 ## Relevant files and symbols
-The Test workflow calls deploy.yml on main. scripts/audit.mjs, journey.mjs, browsers.mjs and sound.mjs check a preview or a live SITE_URL.
+See docs/DEPLOYMENT.md, scripts/audit.mjs, scripts/journey.mjs and tests/e2e.
 
 ## Checks
-Typecheck, lint, 43 unit tests, asset review and build passed. All 16 browser cases passed under /game/. A two-day Low journey preserved eight milestones, a fish, flowers, coffee, rug and photograph record after reload and export.
+Production preview passed 16 of 16 at both root and subpath. Public site passed all nine applicable Chromium tests and the recovery audit on 14 December 2026.
 
 ## Uncommitted changes and risks
-README, changelog and QA report will follow live verification.
+Release documentation is in progress. Native mobile testing remains outside this Windows runner.
 
 ## Active blockers
-None. Pages awaits the first successful publish.
+None.
 
 ## Next ready tasks in order
-M10 verify the current run, HTTP responses and browser gameplay, then finish M11.
+M11 finish live verification, review docs and push the release tag.

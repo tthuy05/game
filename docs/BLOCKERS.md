@@ -1,5 +1,5 @@
 # Release dependencies
 
-No open external authorization blockers. GitHub Pages was initially disabled. The repository administrator credentials permitted enabling the GitHub Actions publishing source. The Pages API returned https://tthuy05.github.io/game/. The initial deployment still needs the automated checks, publish job and live browser verification.
+No external blockers remain. GitHub Pages was initially disabled. Publishing through GitHub Actions was enabled for the repository. [Deployment 8514311364](https://github.com/tthuy05/game/actions/runs/49123569312) succeeded and [the site](https://tthuy05.github.io/game/) serves the verified build.
 
-Native iOS Safari and physical Android testing require devices outside this Windows session. Record them separately from emulated touch and desktop WebKit in QA_REPORT.md.
+Physical Android and native Safari testing are outside the available Windows environment. The [QA report](QA_REPORT.md) distinguishes them from emulated touch and desktop WebKit.
