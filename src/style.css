@@ -664,3 +664,39 @@ section[role='dialog'] input[type='range'] {
     transform: none;
   }
 }
+
+button[data-act='chill'][aria-pressed='true'] {
+  color: var(--gold);
+}
+.fishing .activity strong {
+  display: flex;
+  align-items: center;
+  gap: 0.57em;
+}
+.fishing .activity [data-act='back'] {
+  background: #eed199;
+  color: #193329;
+}
+.fishing ~ output {
+  bottom: auto;
+  top: 5%;
+}
+@media (max-width: 500px) {
+  .fishing .activity {
+    bottom: max(3%, env(safe-area-inset-bottom));
+    gap: 0.42em;
+    padding: 0.65em;
+  }
+  .fishing .activity strong {
+    width: 100%;
+    justify-content: center;
+  }
+  .fishing ~ output {
+    max-width: 70%;
+  }
+}
+@media (max-width: 365px) {
+  .playing .clock {
+    top: 3.85rem;
+  }
+}

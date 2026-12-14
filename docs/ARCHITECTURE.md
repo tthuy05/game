@@ -12,6 +12,12 @@ World coordinates use metres with +Y up and +Z toward the lake. A shared height 
 
 Materials use generated colour and bump patterns. The sky interpolates lighting keys and weather profiles. The renderer applies ACES tone mapping. A procedural environment is prefiltered on capable desktop devices. The lake uses a clipped, reduced resolution camera pass with water hidden. Reflections fall back to a sky approximation. Directional shadows are refreshed periodically. The photo tool draws a fresh frame to a separate encoder canvas. The overlay and controls stay out of captures.
 
+## Fish and music
+
+The fishing state chooses one species and length at cast time. The scene reuses the same model for the approach, lift, catch and release. A straight model measures one metre from mouth to tail. Its uniform scale is the recorded centimetres divided by 100. Camera distance varies with length, aspect ratio and field of view. Two relative morph targets apply a travelling wave to the body and fins with a fixed mouth. The schools share geometry and materials but animate independently. Water clears nearby when viewed from above. The release removes the item once and keeps the best journal length even if the animation is interrupted.
+
+The first user gesture unlocks Web Audio. CabinMusic schedules notes on the audio clock and releases each oscillator on completion. The music switch and level persist in local preferences independently of master mute. Ambient-only mode suppresses music without changing the switch.
+
 ## Gameplay and persistence
 
 src/game has no DOM or renderer objects. A typed Save holds stable IDs, item quantities, weather seed and schedule, six plots, decoration anchors, journal, single-use rewards, cat waypoint and house state. Activities use checked inventory deltas. Cancelled casts and brews do not spend resources. A catch is credited once before a potential release. The record length survives release. Daily supply collection checks the last game day. There is no offline clock.

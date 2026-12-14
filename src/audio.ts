@@ -1,3 +1,4 @@
+import { CabinMusic } from './music'
 import { inside, shore, dock, pathDistance, cabinArea } from './world/layout'
 import type { Save } from './game/state'
 import { random, clamp } from './math'
@@ -8,7 +9,8 @@ export class Sound {
   private buses = {} as Record<Bus, GainNode>
   private loops: { filter: BiquadFilterNode; level: GainNode }[] = []
   private r = random(83)
-  private beat = 0
+  private music?: CabinMusic
+  chill = true
   private step = 0
   private next = 0
   private voices = 0
@@ -24,6 +26,7 @@ export class Sound {
         node.gain.value = this.gains[k]
         node.connect(k === 'master' ? ctx.destination : this.buses.master)
       }
+      this.music = new CabinMusic(ctx, this.buses.music)
       const buf = (this.noise = ctx.createBuffer(1, ctx.sampleRate * 5, ctx.sampleRate))
       const data = buf.getChannelData(0)
       for (let i = 0; i < data.length; i++) data[i] = this.r() * 2 - 1
@@ -122,12 +125,22 @@ export class Sound {
     const t = c.currentTime,
       indoor = inside(x, z),
       day = s.clock.minute >= 360 && s.clock.minute < 1130
+    const musical =
+      this.chill &&
+      !ambientOnly &&
+      !this.muted &&
+      !document.hidden &&
+      this.gains.music > 0 &&
+      this.gains.master > 0
+    this.music?.update(musical, s.house.radio)
     for (const key of Object.keys(this.gains) as Bus[])
       this.buses[key].gain.setTargetAtTime(
         key === 'master' && (this.muted || document.hidden)
           ? 0
-          : key === 'music' && (!s.house.radio || ambientOnly)
-            ? 0
+          : key === 'music'
+            ? musical
+              ? this.gains.music * (active ? 1 : 0.64)
+              : 0
             : this.gains[key],
         t,
         0.07,
@@ -179,16 +192,6 @@ export class Sound {
     if (fire > 0.12 && this.r() < 0.043) this.play('ambience', 2200, 420, 0.115, 0.23 * fire, 0, true)
     if (s.sky.rain > 0.13 && this.r() < 0.085)
       this.play('weather', indoor ? 700 : 3800, 144, 0.111, 0.12 * s.sky.rain, 0, true, this.r() - 0.5)
-    if (s.house.radio && t > this.beat && !ambientOnly) {
-      this.beat = t + 1.69 + this.r() * 0.52
-      const notes =
-        s.house.radio === 1
-          ? [146.83, 220, 277.18, 329.63, 440, 493.88]
-          : [130.81, 196, 246.94, 293.66, 392, 523.25]
-      const n = notes[Math.floor(this.r() * 6)]
-      this.play('music', n, n * 1.001, 4.3, 0.115)
-      this.play('music', notes[0] / 2, notes[0] / 2, 4, 0.08, 0.32)
-    }
   }
   hush() {
     if (this.ctx) this.buses.master.gain.setTargetAtTime(0, this.ctx.currentTime, 0.04)

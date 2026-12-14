@@ -65,7 +65,6 @@ export class Life {
   private mist
   private rain
   private wings: T.Group[] = []
-  private fish: T.Group[] = []
   private seeds = Float32Array.from({ length: 6400 }, random(241))
   steam = 0
   constructor(scene: T.Scene, m: Materials) {
@@ -112,14 +111,6 @@ export class Life {
       }
       if (butterfly) bird.scale.setScalar(0.27)
       this.wings.push(bird)
-    }
-    for (let i = 0; i < 6; i++) {
-      const fish = group(scene),
-        b = new Models(m, fish)
-      b.oval(0, 0, 0, 0.14, 0.2, 0.52, '#869b86')
-      b.oval(0, 0, -0.23, 0.062, 0.22, 0.14, '#cda570')
-      b.finish(false)
-      this.fish.push(fish)
     }
   }
   update(s: Save, t: number, cam: T.Vector3, detail = 1) {
@@ -211,15 +202,6 @@ export class Life {
       const angle = 0.8 * sin(t * (i < 6 ? 6 : 26) + i)
       obj.children.at(-1)!.rotation.z = angle
       obj.children.at(-2)!.rotation.z = -angle
-    })
-    this.fish.forEach((f, i) => {
-      const v = t * 0.52 + i * 1.13
-      f.position.set(
-        3 + 3.15 * cos(v),
-        -0.22 + 0.27 * Math.pow(Math.max(0, sin(i + t * 0.83)), 12),
-        37 + 3 * sin(v),
-      )
-      f.rotation.y = -v
     })
   }
 }

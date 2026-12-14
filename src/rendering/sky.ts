@@ -64,7 +64,12 @@ void main(){
  float depth=smoothstep(0.,6.,uv.y-26.-sin(uv.x*.16)*2.-sin(uv.x*.38)*.55);
  vec3 lake=mix(vec3(.115,.33,.27),vec3(.018,.11,.14),depth)*(.09+.85*day);
  vec3 c=mix(lake,env*vec3(.64,.8,.9),f)+vec3(1.,.75,.39)*pow(max(0.,dot(sun,reflected)),480.)*(1.-cloud)*3.;
- gl_FragColor=vec4(mix(c,horizon,smoothstep(65.,147.,distance(cameraPosition,P))),1.);
+ // Looking down into nearby water reveals the lake bed and passing fish.
+ float dist=distance(cameraPosition,P);
+ float clarity=(1.-smoothstep(5.,14.,dist))*smoothstep(.035,.52,view.y)*(.71-.13*rain);
+ float glint=pow(max(0.,1.-abs(wave.x+wave.y*.87)*6.),4.);
+ c+=clarity*day*vec3(.045,.117,.13)*(.37+.63*glint);
+ gl_FragColor=vec4(mix(c,horizon,smoothstep(65.,147.,dist)),1.-clarity);
 ` +
   end
 const keys: [number, string, string, string, number][] = [
@@ -110,7 +115,13 @@ export class Sky {
   )
   private lake = new T.Mesh(
     new T.PlaneGeometry(240, 112).rotateX(-Math.PI / 2),
-    new T.ShaderMaterial({ vertexShader, fragmentShader: water, uniforms: this.uniforms }),
+    new T.ShaderMaterial({
+      vertexShader,
+      fragmentShader: water,
+      uniforms: this.uniforms,
+      transparent: true,
+      depthWrite: true,
+    }),
   )
   private temp = new T.Color()
   private dir = new T.Vector3()
@@ -122,6 +133,7 @@ export class Sky {
     const { scene } = engine
     this.dome.renderOrder = -10
     scene.fog = this.fog
+    this.lake.renderOrder = -1
     this.lake.position.z = 65
     scene.add(this.dome, this.sun, this.sun.target, this.fill, this.lake)
     this.sun.castShadow = true

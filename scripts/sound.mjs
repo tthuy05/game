@@ -62,6 +62,25 @@ try {
   await click('back')
   await click('resume')
   assert((await level('muted', 1700)) < 0.00001)
+  // Isolate music at the output to verify the switch changes real audio.
+  await click('pause')
+  await click('settings')
+  await click('tab:sound')
+  for (const key of ['ambience', 'weather', 'sfx', 'ui']) {
+    await p.locator('[name=' + key + ']').evaluate((el) => {
+      el.value = '0'
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+  }
+  await p.uncheck('[name=muted]')
+  assert(await p.isChecked('[name=chill]'))
+  await click('back')
+  await click('resume')
+  assert((await level('music only', 2300)) > 0.0001)
+  await click('chill')
+  assert((await level('music off', 2200)) < 0.00001)
+  await p.keyboard.press('m')
+  assert((await level('music via M', 1900)) > 0.0001)
   assert.deepEqual(errors, [])
 } finally {
   await b.close()

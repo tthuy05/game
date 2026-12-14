@@ -9,10 +9,11 @@ export const assets = [
   ['sky', 'critical', '../rendering/sky.ts', 'shader', 'sun, moon, sky and reflected lake'],
   ['bedding', 'nearby', '../world/interior.ts', 'models', '1 cabin, 5 seats'],
   ['crop', 'nearby', '../world/garden.ts', 'models', '6 species × 4 stages'],
+  ['lake-fish', 'nearby', '../world/fish.ts', 'models', '5 species, 20 swimmers and articulated catches'],
   ['fishing', 'nearby', '../world/tackle.ts', 'models', 'rod, float and line'],
   ['cat', 'nearby', '../world/personal.ts', 'model', 'animated head, tail and legs'],
   ['decor', 'optional', '../world/personal.ts', 'models', '12 models × 3 tints'],
-  ['wildlife', 'nearby', '../world/life.ts', 'models', '6 birds, 20 butterflies and 6 lake fish'],
+  ['wildlife', 'nearby', '../world/life.ts', 'models', '6 birds and 20 butterflies'],
   ['particles', 'nearby', '../world/life.ts', 'effects', 'rain, fire, mist, smoke, dew and motes'],
   [
     'audio',
@@ -21,6 +22,7 @@ export const assets = [
     'Web Audio',
     '6 buses, synthesized cues and two generative tracks',
   ],
+  ['chill', 'optional', '../music.ts', 'Web Audio', 'original piano, bass, pads and delayed melody'],
   ['interface', 'critical', '../ui/icons.ts', 'SVG', 'line icons and masthead'],
   ['icon', 'critical', '../../public/favicon.svg', 'svg', '64²'],
 ].map(([id, group, path, type, size]) => ({

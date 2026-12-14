@@ -1,3 +1,15 @@
+# Little Cabin 1.1.0 verification
+
+14 December 2026 · Windows · Node 24.20.0 · Chromium · Project path /game/
+
+- A clean install and `npm run check` passed. TypeScript, ESLint, 50 unit tests in 11 files, 20 asset families and the production build passed. The transfer estimate is 189 KiB compressed.
+- `npm run test:e2e` passed all 18 cases on /game/. Coverage includes keeping a fish at the pier, releasing at the bank, music preferences across reload, the M key, touch gestures, recovery and saves.
+- `node scripts/fish.mjs` controls the species and length on the development server. It inspects the visible model, uniform scale, screen projection, label and varying tail weights. Each model passed. The caught carp also moved during release. The screenshots are rendered frames from the game.
+- `node scripts/journey.mjs` uses regular catch selection. On Low, keeping an 11 cm silver at the pier and releasing a 59 cm carp at the bank left one fish after reload and both records in the journal. The same session harvested flowers, brewed coffee, placed a rug, took a photo and exported progress on the second day.
+- `node scripts/sound.mjs` checked the master output after a gesture. The preview measured 0.0154 RMS for music alone, zero with music off and 0.0194 after pressing M. Master mute also produced zero. These are individual samples, not volume targets.
+
+[Swimming](screenshots/fishing/swim.jpg) · [Lifting](screenshots/fishing/haul.jpg) · [Carp](screenshots/fishing/carp.jpg) · [Perch](screenshots/fishing/perch.jpg) · [Trout](screenshots/fishing/trout.jpg) · [Moonfin](screenshots/fishing/glowfin.jpg) · [Silver in portrait](screenshots/fishing/silver.jpg) · [Release](screenshots/fishing/return.jpg) · [Splash](screenshots/fishing/splash.jpg) · [Bank on Low](screenshots/fishing/bank.jpg)
+
 # Little Cabin 1.0.0 verification
 
 13–14 December 2026 · Windows · Intel Core i5-12500H · NVIDIA GeForce RTX 3050 Laptop · Node 24.20.0 · npm 11.19.0 · Playwright 1.66.0.

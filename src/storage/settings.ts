@@ -8,6 +8,7 @@ export const defaults = (preset: Preset = 'balanced', reduce = false) => ({
   ...presets[preset],
   ...volumes,
   muted: false,
+  chill: true,
   fov: 69,
   sensitivity: 1,
   touch: 1,
@@ -44,7 +45,7 @@ export const options: Partial<Record<keyof Settings, string[]>> = {
 }
 export const tabs: Record<string, (keyof Settings)[]> = {
   graphics: ['preset', 'scale', 'dpr', 'shadows', 'range', 'density', 'effects', 'reflections', 'cap'],
-  sound: ['muted', 'master', 'music', 'ambience', 'weather', 'sfx', 'ui'],
+  sound: ['muted', 'chill', 'master', 'music', 'ambience', 'weather', 'sfx', 'ui'],
   controls: ['lang', 'sensitivity', 'touch', 'invert', 'speed', 'fov', 'sway', 'lock', 'timescale'],
   accessibility: ['font', 'contrast', 'reduce', 'autoFish', 'simple'],
 }

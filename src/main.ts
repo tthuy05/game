@@ -22,7 +22,7 @@ import { Brew } from './game/brew'
 import { recipes, trade, type Drink } from './game/state'
 import { water, sow, harvest } from './game/garden'
 import { plants } from './game/state'
-import { Fishing } from './game/fishing'
+import { Fishing, splashSeconds } from './game/fishing'
 import { Tackle } from './world/tackle'
 import { Sound } from './audio'
 import { sleep, tick, blend, weather } from './game/time'
@@ -117,7 +117,7 @@ class Game {
       },
       { signal: this.handlers.signal },
     )
-    this.tackle = new Tackle(view.engine.scene, view.m)
+    this.tackle = new Tackle(view.engine.scene, view.m, view.house.rods)
     this.input = new Input(
       canvas,
       view.world,
@@ -261,6 +261,7 @@ class Game {
     for (const k of Object.keys(this.audio.gains) as (keyof typeof this.audio.gains)[])
       this.audio.gains[k] = p[k]
     this.audio.muted = p.muted
+    this.audio.chill = p.chill
     const root = document.documentElement
     root.style.fontSize = 100 * p.font + '%'
     root.classList.toggle('contrast', p.contrast)
@@ -429,6 +430,11 @@ class Game {
   }
   btn = (id: string, key = id, cls = '', disabled = false) =>
     `<button data-act="${id}" class="${cls}" ${disabled ? 'disabled' : ''} aria-label="${this.t(key)}" title="${this.t(key)}">${icon(key)}${cls.includes('round') ? '' : this.t(key)}${cls.includes('primary') ? icon('arrow') : ''}</button>`
+  musicButton() {
+    const key = this.prefs.chill ? 'musicOff' : 'musicOn'
+    const text = this.t(key)
+    return `<button data-act="chill" class="round" aria-pressed="${this.prefs.chill}" aria-label="${text}" title="${text} (M)">${icon(key)}</button>`
+  }
   panel = (title: string, body: string) =>
     `<section role="dialog" aria-modal="true" aria-label="${this.t(title)}"><header><h2>${this.t(title)}</h2>${this.btn('back', 'close', 'round')}</header>${body}</section>`
   show(mode: Mode) {
@@ -447,7 +453,7 @@ class Game {
     switch (mode) {
       case 'menu':
         ui.className = 'title'
-        html = `<article>${logo}<h1>Little Cabin</h1><div class="subtitle">A Quiet Place in the Woods</div><nav>${b('new', 'start', 'primary')}${b('continue', 'continue', '', !this.active)}${b('settings')}${b('about')}</nav>${this.failure ? '<small>' + t(this.failure) + '</small>' : ''}</article><footer><button data-act="lang">${this.lang === 'vi' ? 'VI / EN' : 'EN / VI'}</button>${b('sound', this.audio.muted ? 'mute' : 'sound', 'round')}${b('data')}${document.fullscreenEnabled ? b('full', 'full', 'round') : ''}</footer>`
+        html = `<article>${logo}<h1>Little Cabin</h1><div class="subtitle">A Quiet Place in the Woods</div><nav>${b('new', 'start', 'primary')}${b('continue', 'continue', '', !this.active)}${b('settings')}${b('about')}</nav>${this.failure ? '<small>' + t(this.failure) + '</small>' : ''}</article><footer><button data-act="lang">${this.lang === 'vi' ? 'VI / EN' : 'EN / VI'}</button>${this.musicButton()}${b('sound', this.audio.muted ? 'mute' : 'sound', 'round')}${b('data')}${document.fullscreenEnabled ? b('full', 'full', 'round') : ''}</footer>`
         break
       case 'help':
         html = this.panel(
@@ -492,7 +498,7 @@ class Game {
         )
         break
       case 'dialog':
-        html = this.panel('about', `<p>Little Cabin · 1.0.0</p><p>${t('credits')}</p>`)
+        html = this.panel('about', `<p>Little Cabin · 1.1.0</p><p>${t('credits')}</p>`)
         break
       case 'photo': {
         ui.classList.remove('shade')
@@ -532,7 +538,7 @@ class Game {
       }
       case 'play':
         ui.className = 'playing'
-        html = `<div class="clock">${icon('sun')}<span id="clock"></span></div><div class="bar">${!touch ? b('lock', 'lock', 'round') : ''}${b('bag', 'bag', 'round')}${b('journal', 'journal', 'round')}${b('photo', 'photo', 'round')}${b('pause', 'pause', 'round')}</div><i class="aim"></i><button class="prompt" data-act="use" hidden></button>${touch ? '<div class="stick"></div>' : ''}${this.s.tutorial ? '<aside><span>' + t(touch ? 'touchGuide' : 'guide') + '</span>' + b('help') + b('skip') + '</aside>' : ''}`
+        html = `<div class="clock">${icon('sun')}<span id="clock"></span></div><div class="bar">${this.musicButton()}${!touch ? b('lock', 'lock', 'round') : ''}${b('bag', 'bag', 'round')}${b('journal', 'journal', 'round')}${b('photo', 'photo', 'round')}${b('pause', 'pause', 'round')}</div><i class="aim"></i><button class="prompt" data-act="use" hidden></button>${touch ? '<div class="stick"></div>' : ''}${this.s.tutorial ? '<aside><span>' + t(touch ? 'touchGuide' : 'guide') + '</span>' + b('help') + b('skip') + '</aside>' : ''}`
         break
       case 'pause':
         html = this.panel(
@@ -598,9 +604,14 @@ class Game {
         break
       case 'fish': {
         ui.className = 'playing'
+        ui.classList.add('fishing')
         const f = this.fish,
           done = f.phase === 'result'
-        html = `<div class="activity">${icon('fish')}<strong>${done ? t(f.fish) + ' · ' + f.size + ' cm' : t(f.phase)}</strong>${done ? b('release') : f.phase === 'bite' ? b('reel', 'reel', 'primary') : ''}${b('back', done ? 'keep' : 'cancel')}</div>`
+        if (f.phase === 'releasing') {
+          html = '<div class="activity" role="status">' + t('releasing') + '</div>'
+          break
+        }
+        html = `<div class="bar">${this.musicButton()}</div><div class="activity"><strong>${icon('fish')} ${done ? t(f.fish) + ' · ' + f.size + ' cm' : t(f.phase)}</strong>${done ? b('release') : f.phase === 'bite' ? b('reel', 'reel', 'primary') : ''}${b('back', done ? 'keep' : 'cancel')}</div>`
         break
       }
       case 'sleep':
@@ -664,6 +675,11 @@ class Game {
     if (key === 'blur') this.audio.hush()
     if (key === 'blur' || key === 'unlock') {
       if (mode === 'play') this.show('pause')
+      return
+    }
+    if (key === 'KeyM' && ['menu', 'play', 'fish', 'seat', 'pause', 'photo'].includes(mode)) {
+      void this.audio.enable().catch(() => this.note(this.t('silent')))
+      this.action('chill')
       return
     }
     if (key === 'KeyH' && ['photo', 'relax', 'seat'].includes(mode)) {
@@ -802,6 +818,14 @@ class Game {
         this.draft.rotation = (this.draft.rotation + 1) % 4
         this.show('decor')
         break
+      case 'chill': {
+        this.prefs.chill = !this.prefs.chill
+        this.applyPrefs()
+        const btn = ui.querySelector<HTMLButtonElement>('[data-act=chill]')
+        if (btn) btn.outerHTML = this.musicButton()
+        this.note(this.t('chill') + ' · ' + this.t(this.prefs.chill ? 'on' : 'off'))
+        break
+      }
       case 'sound':
         this.prefs.muted = !this.prefs.muted
         this.applyPrefs()
@@ -877,8 +901,7 @@ class Game {
         this.show('fish')
         break
       case 'release':
-        this.fish.release(this.s)
-        this.show('play')
+        if (this.fish.release(this.s)) this.show('fish')
         break
       case 'back':
         if (this.mode === 'settings') return this.show(this.running ? 'pause' : 'menu')
@@ -1017,7 +1040,10 @@ class Game {
     }
     if (id === 'bed') return this.show('sleep')
     if (id === 'radio') {
-      h.radio = (h.radio + 1) % 3
+      h.radio = !this.prefs.chill ? 1 : h.radio === 2 ? 0 : 2
+      this.prefs.chill = !!h.radio
+      this.applyPrefs()
+      this.show('play')
       return this.note(t('radio') + ' · ' + (h.radio || t('off')))
     }
     if (id === 'door') {
@@ -1046,8 +1072,13 @@ class Game {
       if (this.simple && this.brew.elapsed > 1.2) this.action('next')
     }
     if (this.mode === 'fish' && document.hasFocus()) {
-      const prev = this.fish.phase
+      const prev = this.fish.phase,
+        elapsed = this.fish.elapsed
       this.fish.step(this.s, dt, this.autoFish)
+      if (prev === 'releasing' && elapsed < splashSeconds && this.fish.elapsed >= splashSeconds) {
+        this.tackle.splashRipple(this.fish, this.view.sky)
+        this.audio.effect('water')
+      }
       if (prev !== this.fish.phase) {
         if (this.fish.phase === 'result') {
           this.reward('catch')
@@ -1109,7 +1140,7 @@ class Game {
       if (prompt.textContent !== title) prompt.textContent = title
     }
     this.view.reduced = this.reduce
-    this.view.draw(dt, this.quiet ?? this.s, this.input, menu, this.seat)
+    this.view.draw(dt, this.quiet ?? this.s, this.input, menu, this.seat, this.mode === 'fish')
     if (!this.reduce && this.prefs.sway && this.mode === 'play') {
       this.stride += this.walked * 6
       this.view.engine.camera.position.y += 0.019 * Math.sin(this.stride)
@@ -1132,7 +1163,14 @@ class Game {
       cam.position.set(a.x + (exterior ? 0.4 : 0.6), a.y + 1.07, a.z + dz)
       cam.lookAt(a.x + ((exterior ? -0.64 : dz < 0 ? 0.81 : -0.82) * cam.aspect) / 1.5, a.y + 0.25, a.z)
     }
-    this.tackle.update(this.fish, this.view.engine.camera, this.view.t, this.view.sky)
+    this.tackle.update(
+      this.fish,
+      this.view.engine.camera,
+      this.view.t,
+      this.view.sky,
+      this.view.q.density < 0.4,
+      this.reduce,
+    )
     const camera = this.view.engine.camera.position
     this.audio.mix(
       this.quiet ?? this.s,

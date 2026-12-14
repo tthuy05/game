@@ -1,30 +1,24 @@
 # Current checkpoint
-- Updated 2026-12-14T05:18:41.2013960Z on main
-- Last verified and pushed before this documentation change — b65e0d9
-- Release code — 325640480ebd75e94f7f3d6839080c13d89ee255
-- Release 1.0.0 deployed and verified at https://tthuy05.github.io/game/
-- M11 DONE. All release gates in section 27 reviewed. The version tag identifies the final documentation commit.
+- Updated 2026-12-14T05:38:59.0878734Z on main
+- Last verified push before this update — 26eba18
+- M12 VERIFYING. Code for 1.1.0 ready for the main branch CI and Pages pipeline. Last verified deployment is 3256404 for 1.0.0.
 
 ## Work completed since previous checkpoint
-Verified the public two-day journey, browser compatibility, audio and final static output. Added the release notes, reports, installation and gameplay instructions.
+Five species, underwater schools, actual catch length, articulated motion, release, a clear bank view, a music switch and independent volume.
 
 ## Relevant files and symbols
-- README.md covers play, controls, save portability and local builds.
-- docs/QA_REPORT.md maps the release checklist to the tests and screenshots.
-- docs/PERFORMANCE.md records 1080p measurements and limits.
-- docs/DEPLOYMENT.md records build time, URLs and the publishing workflow.
+- src/world/fish.ts and tackle.ts build and animate the fish. src/game/fishing.ts owns the catch and release.
+- src/music.ts schedules the original piano loop. Preferences and shortcuts are wired through src/main.ts.
+- scripts/fish.mjs, journey.mjs and sound.mjs exercise rendering, transactions and audio.
 
 ## Checks
-- PASS npm ci, npm run check, 43 unit cases, 18 asset families, 182 KiB compressed estimate.
-- PASS npm run test:e2e, 16 scenarios at root and 16 on /game/.
-- PASS GitHub run 49123569312, deployment 8514311364, five SHA-256 comparisons, nine public Chromium cases and four verification scripts.
-- PASS desktop Edge, Firefox and WebKit smoke. Native mobile FPS and Safari on Apple devices remain unverified.
+PASS npm ci, npm run check, 50 unit cases, 20 asset families, 189 KiB compressed estimate. PASS npm run test:e2e with 18 cases under /game/. All five visual fixtures, preview journey and audio test passed. See docs/QA_REPORT.md.
 
 ## Uncommitted changes and risks
-Release documentation only. The application and workflow match the deployed code. Saves are local to the browser and origin.
+This update includes source, tests and screenshots. Hardware phone performance remains unverified.
 
 ## Active blockers
 None.
 
 ## Next ready tasks in order
-No remaining release tasks. For future changes check git status and git log, then use the relevant checks in docs/QA_REPORT.md.
+Check the new main CI run and Pages deployment, verify live hashes, then rerun browser, journey and sound tests against https://tthuy05.github.io/game/. Update release evidence.

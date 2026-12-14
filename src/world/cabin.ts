@@ -131,8 +131,8 @@ export function buildCabin(scene: T.Scene, m: Materials, c: Collision) {
   const porch = new T.PointLight(0xffad5c, 11, 8, 1.6)
   porch.position.set(0.2, 3.55, 1.55)
   scene.add(porch)
-  outdoors(scene, m, c)
-  return { porch, door, porchBulb, lights }
+  const rods = outdoors(scene, m, c)
+  return { porch, door, porchBulb, lights, rods }
 }
 function outdoors(scene: T.Scene, m: Materials, c: Collision) {
   const p = new Models(m, scene),
@@ -173,12 +173,16 @@ function outdoors(scene: T.Scene, m: Materials, c: Collision) {
     }
   c.add(14, -2.2, 0.14, 9)
   c.add(10.5, -6.4, 7, 0.14)
-  for (const pt of [{ x: 3, z: 36.53 }, shoreSpot]) {
+  const rods = [{ x: 3, z: 36.53 }, shoreSpot].map((pt) => {
+    const stand = group(scene)
+    const p = new Models(m, stand)
     const y = pt.x > 0 ? 0.48 : terrain(pt.x, pt.z)
     p.rod(pt.x + 0.26, y + 0.7, pt.z, 0.044, 2.62, '#593826', m.wood, 0, 0.82)
     p.rod(pt.x + 0.26, y + 0.23, pt.z - 0.52, 0.093, 0.75, '#362f24', m.iron, 0, 0.82)
     p.rod(pt.x + 0.19, y + 0.5, pt.z - 0.26, 0.18, 0.1, '#c6aa78', m.iron, Math.PI / 2)
-  }
+    p.finish()
+    return stand
+  })
   for (let j = 0; j < 24; j++) {
     const a = j * 0.2618
     p.shape(
@@ -220,4 +224,5 @@ function outdoors(scene: T.Scene, m: Materials, c: Collision) {
     }
   c.add(-9, 4, 2.4, 1.3)
   p.finish()
+  return rods
 }

@@ -23,6 +23,7 @@ bite|Cá cắn câu!|A bite!
 reel|Thu dây|Reel in
 reeling|Đang thu dây…|Reeling…
 release|Thả cá|Release
+releasing|Cá trở về hồ…|Back to the lake…
 keep|Giữ cá|Keep
 cancel|Hủy|Cancel
 sow|Gieo hạt|Sow seeds
@@ -148,7 +149,10 @@ effects|Hiệu chỉnh màu|Colour grade
 reflections|Phản chiếu hồ|Lake reflection
 cap|Giới hạn FPS|FPS cap
 muted|Tắt tiếng|Mute all
-music|Nhạc|Music
+music|Âm lượng nhạc|Music volume
+chill|Nhạc thư giãn|Chill music
+musicOn|Bật nhạc thư giãn|Turn on chill music
+musicOff|Tắt nhạc thư giãn|Turn off chill music
 ambience|Môi trường|Ambience
 sfx|Hiệu ứng|Effects
 ui|Giao diện|Interface
@@ -169,7 +173,7 @@ defaults|Khôi phục mặc định|Reset defaults
 help|Cách chơi|How to play
 full|Toàn màn hình|Full screen
 touchGuide|Kéo bên trái để đi, bên phải để nhìn. Chạm tên đồ vật để tương tác.|Drag left to walk and right to look. Tap a prompt to interact.
-keys|Shift đi nhanh · I túi đồ · J nhật ký · F máy ảnh · B trang trí · H ẩn giao diện. Bấm biểu tượng chuột để khóa con trỏ.|Shift to walk faster · I inventory · J journal · F camera · B decorate · H hide controls. Use the mouse icon to lock the pointer.
+keys|Shift đi nhanh · I túi đồ · J nhật ký · F máy ảnh · B trang trí · M nhạc · H ẩn giao diện. Bấm biểu tượng chuột để khóa con trỏ.|Shift to walk faster · I inventory · J journal · F camera · B decorate · M music · H hide controls. Use the mouse icon to lock the pointer.
 route|Vườn nằm bên hông nhà, kho củi ở phía đối diện. Theo lối đất xuống hồ hoặc đi qua rừng sau nhà để lên đồi.|The garden is beside the cabin, across from the woodshed. Follow the path down to the lake or walk behind the cabin to reach the ridge.
 preferencesError|Không lưu được cài đặt trên thiết bị.|Settings cannot be saved on this device.
 controlsHint|Nhìn về phía đồ vật để tương tác. Chạm màn hình để hiện lại giao diện đã ẩn.|Look towards an object to interact. Tap the scene to restore hidden controls.

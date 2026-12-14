@@ -87,7 +87,7 @@ export function newSave(name = 'Mơ'): Save {
   const now = new Date().toISOString()
   return {
     schemaVersion: 2,
-    gameVersion: '1.0.0',
+    gameVersion: '1.1.0',
     saveId: uniqueId(),
     createdAt: now,
     updatedAt: now,

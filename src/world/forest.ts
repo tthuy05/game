@@ -1,7 +1,16 @@
 import * as T from 'three'
 import { grain, pine } from '../assets/paint'
 import { random, smooth, clamp } from '../math'
-import { cabinArea, clearZone, dock, pathDistance, shore, terrain, type Collision } from './layout'
+import {
+  cabinArea,
+  clearZone,
+  dock,
+  pathDistance,
+  shore,
+  shoreSpot,
+  terrain,
+  type Collision,
+} from './layout'
 import { group, Materials, Models } from './models'
 const { sin, cos } = Math
 function tuft(r: () => number, flower = false, fern = false) {
@@ -69,7 +78,9 @@ export class Forest {
     const straw = new T.Color('#9eaa59'),
       moss = new T.Color('#415538'),
       sand = new T.Color('#c89c6d'),
-      stone = new T.Color('#9a907d')
+      stone = new T.Color('#9a907d'),
+      shallows = new T.Color('#347776'),
+      deep = new T.Color('#103549')
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i),
         z = pos.getZ(i),
@@ -83,6 +94,8 @@ export class Forest {
         .lerp(moss, smooth(7, 29, Math.hypot(x, z)) * 0.85)
         .lerp(sand, smooth(1.48, 0.64, path + (r() - 0.5) * 0.44))
         .lerp(stone, smooth(0.3, 0, h))
+        .lerp(shallows, smooth(0, -0.42, h))
+        .lerp(deep, smooth(-0.36, -1.65, h))
         .multiplyScalar(0.82 + r() * 0.31)
       if (cabinArea(x, z, 0.6)) col.multiplyScalar(0.54)
       colors.push(col.r, col.g, col.b)
@@ -219,10 +232,14 @@ export class Forest {
             d = pathDistance(x, z),
             bank = shore(x) - z
           if (y < -0.34) continue
+          // Keep a low, tapered opening around the bank rod. Scale rather
+          // than skip plants so the seeded layout elsewhere stays stable.
+          const clearing =
+            0.16 + 0.84 * smooth(1.5, 3.5, Math.hypot(x - shoreSpot.x, z - shoreSpot.z - 0.85))
           const batch = patches[j % 3],
             chance = r()
           if (chance < 0.037 || (bank < 1.35 && chance < 0.23)) {
-            const size = (0.07 + r() ** 3 * (bank < 2 ? 1.4 : 0.82)) * (d < 1.35 ? 0.19 : 1)
+            const size = (0.07 + r() ** 3 * (bank < 2 ? 1.4 : 0.82)) * (d < 1.35 ? 0.19 : 1) * clearing
             batch.shape(
               rocks,
               m.stone,
@@ -244,7 +261,8 @@ export class Forest {
           const wild = f > 1.14 || Math.hypot(x + 25, z + 32) < 4
           const flower = chance < (wild ? 0.33 : 0.057),
             bush = !flower && chance > 0.953
-          const h = (0.17 + r() * 0.36) * (bush ? 1.65 : 1) * (bank < 1 ? 2.9 : 1) * (1 + 0.14 * f)
+          const h =
+            (0.17 + r() * 0.36) * (bush ? 1.65 : 1) * (bank < 1 ? 2.9 : 1) * (1 + 0.14 * f) * clearing
           const color = flower
             ? ['#fffdea', '#ffc337', '#d6b4ff', '#fff4cb'][Math.floor(r() * 4)]
             : bush

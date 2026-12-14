@@ -15,12 +15,21 @@ Chọn **Bắt đầu**, đặt tên mèo rồi chọn **Đến căn nhà**. Qua
 | WASD hoặc phím mũi tên, Shift | Đi bộ, đi nhanh |
 | Kéo chuột, nút hình chuột | Đổi hướng nhìn, khóa con trỏ |
 | E | Dùng vật đang nhìn, thu dây, đứng dậy hoặc chụp khi ở chế độ ảnh |
+| M hoặc nút nốt nhạc | Bật hoặc tắt nhạc thư giãn riêng với âm thanh môi trường |
 | I hoặc Tab, J, B | Túi đồ, nhật ký, trang trí gần nhà |
 | F, H, Esc | Máy ảnh, ẩn giao diện, trở lại hoặc tạm dừng |
 
 Trên màn hình cảm ứng, kéo bên trái để đi và bên phải để nhìn. Chạm lời nhắc để tương tác. Chạm cảnh để hiện lại giao diện. Menu tạm dừng có đường về hiên, lưu ngay, album, cài đặt và **Phút thảnh thơi**. Thay đổi thời tiết và thời gian trong chế độ này chỉ áp dụng khi đang ngồi thư giãn.
 
 Mở cửa để nhận hạt dâu, ghé bến để lấy hạt thạch thảo. Tưới cây rồi nghỉ qua đêm để xem cây lớn. Câu cá tại bến hoặc cạnh cần câu ở bờ bên kia đường mòn. Đến kho củi mỗi ngày để nhận củi và nguyên liệu pha chế. Khi đã pha xong, ngồi vào ghế để uống.
+
+### Câu cá và nghe nhạc
+
+Nhìn xuống mặt nước từ bến gỗ hoặc chỗ đặt cần ở bờ hồ để xem đàn cá bơi. Nhấn **E** để thả câu. Khi phao động, nhấn **E** lần nữa hoặc chọn **Thu dây**. Cá giãy đuôi khi được kéo lên. Bạn có thể **Giữ cá** trong túi hoặc **Thả cá** để xem cá bơi đi. Nhật ký lưu chiều dài lớn nhất từng câu được của mỗi loài, kể cả cá đã thả.
+
+![Cá chép 54 cm ở bến gỗ](docs/screenshots/fishing/carp.jpg)
+
+Nhạc piano mặc định bật sau thao tác đầu tiên. Nhấn **M** hoặc chạm nốt nhạc ngay cả khi đang câu. Trong **Cài đặt → Âm thanh**, bạn có thể đặt âm lượng nhạc riêng. Trình duyệt nhớ lựa chọn này cho lần sau. Tùy chọn **Chỉ nghe thiên nhiên** trong Phút thảnh thơi sẽ tạm ngắt nhạc.
 
 ## Chạy từ mã nguồn
 
@@ -40,7 +49,7 @@ npm run preview
 
 Bộ kiểm tra gồm TypeScript strict, ESLint, Vitest, build Vite và kiểm tra tài nguyên. Playwright dùng cổng 4173 cho bản build và 5193 cho các bài kiểm tra cần đặt vị trí xuất phát. Trên Linux CI dùng `npx playwright install --with-deps chromium`. Máy có WebGL phần mềm sẽ chậm hơn GPU thật.
 
-Để chụp ảnh hoặc đo hiệu năng, chạy `npm run dev -- --port 5193` rồi chạy `node scripts/visual.mjs` hoặc `node scripts/visual.mjs --bench` ở terminal khác. Dữ liệu mới nằm trong `artifacts/visual`. Để kiểm tra phục hồi dữ liệu trong một hồ sơ trình duyệt riêng, dùng `node scripts/audit.mjs` khi bản preview đang chạy. Lệnh `node scripts/journey.mjs` kiểm tra một lượt chơi qua hai ngày. Kịch bản này dùng chức năng nhập JSON để chuyển vị trí giữa các hoạt động. Lệnh `node scripts/sound.mjs` đo tín hiệu âm thanh khi thay đổi thời tiết và tắt tiếng.
+Để chụp ảnh hoặc đo hiệu năng, chạy `npm run dev -- --port 5193` rồi chạy `node scripts/visual.mjs` hoặc `node scripts/visual.mjs --bench` ở terminal khác. Dữ liệu mới nằm trong `artifacts/visual`. Để kiểm tra phục hồi dữ liệu trong một hồ sơ trình duyệt riêng, dùng `node scripts/audit.mjs` khi bản preview đang chạy. Lệnh `node scripts/fish.mjs` dùng năm mẫu cá có chiều dài cố định để kiểm tra mô hình và chuyển động, sau đó lưu ảnh vào `artifacts/fishing`. Lệnh `node scripts/journey.mjs` kiểm tra một lượt chơi qua hai ngày, gồm cả giữ cá ở bến và thả cá bên bờ với kết quả câu ngẫu nhiên. Kịch bản này dùng chức năng nhập JSON để chuyển vị trí giữa các hoạt động. Lệnh `node scripts/sound.mjs` đo tín hiệu âm thanh khi thay đổi thời tiết, tắt tiếng và bật tắt riêng nhạc nền.
 
 ## Lưu dữ liệu và phát hành
 

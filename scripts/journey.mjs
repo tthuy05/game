@@ -32,13 +32,11 @@ const visit = async (x, z, yaw, pitch, hint) => {
   const s = await exportFile()
   s.player = { x, z, yaw, pitch }
   page.once('dialog', (d) => d.accept())
-  await page
-    .locator('input[type=file]')
-    .setInputFiles({
-      name: 'journey.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(s)),
-    })
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'journey.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(s)),
+  })
   await expect(act('use')).toContainText(hint, { timeout: 25000 })
   await click('use')
 }
@@ -55,8 +53,22 @@ try {
   await act('reel').waitFor({ timeout: 90000 })
   await page.keyboard.press('e')
   await expect(page.locator('.activity')).toContainText('cm', { timeout: 20000 })
+  await page.screenshot({ path: 'artifacts/verified-catch.jpg', quality: 92 })
+  const landed = await page.locator('.activity strong').innerText()
   await click('back')
-  console.log('Kept a fish')
+  console.log('Kept a fish', landed)
+  await visit(-15, 22.4, 0, -0.46, 'Câu cá')
+  await act('reel').waitFor({ timeout: 90000 })
+  await click('reel')
+  await act('release').waitFor({ timeout: 20000 })
+  const released = await page.locator('.activity strong').innerText()
+  await page.screenshot({ path: 'artifacts/verified-bank.jpg', quality: 92 })
+  await click('release')
+  await expect(act('pause')).toBeVisible({ timeout: 20000 })
+  await click('journal')
+  await expect(page.locator('section')).toContainText(released.split('·')[0].trim())
+  await click('back')
+  console.log('Released a fish', released)
   await visit(8, 0.9, 3.14, -0.59, 'Gieo')
   await click('sow:daisy')
   await expect(act('use')).toContainText('Tưới')
@@ -85,8 +97,15 @@ try {
   await page.reload()
   await click('continue')
   const s = await exportFile()
-  const [fish] = Object.keys(s.journal.fish)
-  assert.equal(s.bag[fish], 1)
+  const records = Object.keys(s.journal.fish)
+  assert.equal(
+    records.reduce((sum, id) => sum + (s.bag[id] || 0), 0),
+    1,
+  )
+  assert.equal(records.length, landed.split('·')[0] === released.split('·')[0] ? 1 : 2)
+  const kept = records.find((id) => s.bag[id] === 1)
+  assert(kept)
+  assert(s.journal.fish[kept] >= parseInt(landed.split('·')[1]))
   assert.equal(s.bag.daisy, 2)
   assert.equal(s.bag.coffee, 1)
   assert.equal(s.bag.beans, 4) // Four at spawn, one from sleep, one used in coffee.
