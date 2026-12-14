@@ -1,8 +1,12 @@
 # Static deployment
 
-[Play Little Cabin](https://tthuy05.github.io/game/) · [Repository](https://github.com/tthuy05/game) · [Build and deployment](https://github.com/tthuy05/game/actions/runs/49221026751)
+[Play Little Cabin](https://tthuy05.github.io/game/) · [Repository](https://github.com/tthuy05/game) · [Build and deployment](https://github.com/tthuy05/game/actions/runs/49224025135)
 
-## Version 1.1.0
+## Version 1.2.0
+
+GitHub Pages deployment 8527026813 published [b0eef7c](https://github.com/tthuy05/game/commit/b0eef7cab21d4008c8b13de75d780444bbeabf53) on 14 December 2026 at 13:10:01 in Vietnam (UTC+7). Six CI shards, build and publication succeeded. Vite reported 175 ms and a transfer estimate of 194 KiB gzipped. The index, JavaScript, stylesheet, favicon and Three.js notice returned HTTP 200 with SHA-256 hashes matching the local `/game/` build. See the [QA report](QA_REPORT.md) for save migration and gameplay checks.
+
+## Version 1.1.0 · [Previous run](https://github.com/tthuy05/game/actions/runs/49221026751)
 
 GitHub Pages deployment 8526667197 published [f780a2a](https://github.com/tthuy05/game/commit/f780a2a8c4f4744043b48e1e3290fa94a9c7e506) from main on 14 December 2026 at 12:46:06 in Vietnam (UTC+7). All six test shards and both deployment jobs passed. Vite built the production bundle in 157 ms. The transfer estimate was 189 KiB gzipped. The public HTML, CSS, JavaScript, SVG and Three.js license all returned HTTP 200 and matched local SHA-256 hashes for `BASE_PATH=/game/`. A 1.0.0 save resumed on the published site and produced a new [51 cm trout](screenshots/fishing/live-upgrade.jpg). See [verification](QA_REPORT.md).
 
@@ -20,6 +24,7 @@ GitHub Pages deployment 8514311364 published commit `325640480ebd75e94f7f3d68390
 ```powershell
 $env:SITE_URL = 'https://tthuy05.github.io/game/'
 npm run test:e2e -- boot pause door photo save settings
+node scripts/aquarium.mjs
 node scripts/audit.mjs
 node scripts/journey.mjs
 node scripts/sound.mjs

@@ -3,13 +3,23 @@
 14 December 2026 · Windows · Node 24.20.0 · Chromium · Project path /game/
 
 - `npm ci` installed the lockfile with no reported vulnerabilities. `npm run check` passed strict TypeScript, ESLint, 55 unit cases in 12 files, 21 asset families, production build and size checks. Estimated transfer is 194 KiB gzipped.
-- `npm run test:e2e` passed 19 of 19 cases with `BASE_PATH=/game/`, including sending a natural catch directly to the tank, feeding, saving, reloading and retrieving it.
+- `npm run test:e2e` passed 19 of 19 cases at root and all 19 with `BASE_PATH=/game/`, including sending a natural catch directly to the tank, feeding, saving, reloading and retrieving it.
 - Inventory tests cover distinct lengths of the same species, repeated identical catches, release, transfer, full tanks, invalid stock counts, migration and export. Camera and layout tests cover the cabinet, swimming clearance, curtain reach and the entrance.
 - `node scripts/aquarium.mjs` imports a controlled roster through the public save importer and operates the UI. The tank accepted six fish of five species. Moving the 37 cm carp back left the 54 cm carp in the tank, including after reload and reimport. A Web Audio analyser measured the output for tank opening, stocking, feeding and retrieval with the other buses down. Setting Effects to zero reduced the measured peak below 0.00001.
 - An isolated 1.1.0 save resumed in the preview. A new 32 cm trout retained its exact length. The old carp showed an estimate, and its 66 cm journal record survived. The player position was changed via the public JSON importer for travel between the pier and the cabin.
+- The root preview also passed a [walk from the porch](screenshots/aquarium/entrance.jpg) with mouse drag, W, E and Escape. This walk used a fresh game without imported position data.
+- A separate development run isolated Effects and measured nonzero output for the desk lamp, wood collection, campfire, kettle, sowing, watering, cast, reel and keep actions. The [full tank benchmark](PERFORMANCE.md) averaged 59.66 FPS on Balanced and 30.05 on Low. The observer checked six species and length pairs against the displayed meshes on every update.
 - Physical phones and Apple Safari remain unverified. Portrait evidence uses a 390 × 844 Chromium viewport.
 
 [Cabin](screenshots/aquarium/cabin.jpg) · [Empty tank](screenshots/aquarium/empty.jpg) · [Six fish](screenshots/aquarium/school.jpg) · [Feeding](screenshots/aquarium/feed.jpg) · [Portrait](screenshots/aquarium/phone.jpg) · [Selection](screenshots/aquarium/select.jpg) · [Viewing without controls](screenshots/aquarium/watch.jpg)
+
+## Public deployment of 1.2.0
+
+- [Run 49224025135](https://github.com/tthuy05/game/actions/runs/49224025135) and deployment 8527026813 succeeded for b0eef7c. The five hosted files matched SHA-256 hashes from the local project build.
+- The public site passed 10 Chromium cases and a separate walk through the front door to the tank. The recovery audit passed pointer lock, album, conflict, backup, restarts, simulated quotas, context loss and reload with no HTTP or runtime errors. The public two-day journey kept an 8 cm silver, released an 11 cm silver and retained the larger journal record with eight milestones.
+- A 1.1.0 browser snapshot taken on the old site resumed on the new site. A [51 cm carp](screenshots/aquarium/live-new-catch.jpg) went directly to the tank. A second carp moved from the legacy bag. [Both survived reload](screenshots/aquarium/live-upgrade.jpg) and export. The older carp was marked ≈ 58 cm and its original 66 cm journal record remained.
+- The separate [six-fish feeding check](screenshots/aquarium/live-feed.jpg) passed on Pages. Isolated peak levels for opening, stocking, feeding and retrieving were 0.0109, 0.0138, 0.0260 and 0.0400. With Effects at zero the peak stayed under 0.00001.
+- On local production preview, the music and mute checks passed. Edge 159.0.4402.55, Firefox 162.0 and WebKit 27.2 on Windows also passed startup, movement, pause, save, reload and continue.
 
 # Little Cabin 1.1.0 verification
 

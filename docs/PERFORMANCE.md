@@ -1,5 +1,16 @@
 # Frame timings
 
+## Aquarium on b0eef7c
+
+On 14 December 2026, Chrome for Testing 160.0.8195.19 on Windows used an RTX 3050 Laptop through ANGLE D3D11. The development build displayed the tank with all six slots occupied at a viewport of 1920 × 1080. For each setting, the existing engine probe measured 30 seconds of rendered frame intervals after a 2.5 second warm-up. A development observer checked species and uniform scale against the save on every update. The [raw data](benchmarks/aquarium.jsonl) lists the species, sizes, resource counts and timings.
+
+| Preset | Mean FPS | Median ms | p95 ms | p99 ms | Calls | Triangles |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Balanced | 59.66 | 16.6 | 25.4 | 31.7 | 416 | 679775 |
+| Low | 30.05 | 33.3 | 38.1 | 40.7 | 179 | 394649 |
+
+The normal caps are 60 and 30 FPS respectively. Each final frame reported 67 geometries and 29 textures. The production transfer estimate was 194 KiB gzipped. These figures describe the aquarium close-up on this laptop. Physical phone performance is unverified.
+
 ## Fishing update on f780a2a
 
 Measured 14 December 2026 on the RTX 3050 Laptop described below. Each Chrome run lasted 30 seconds after warm-up. The viewport was 1920 × 1080 at DPR 1. The lake camera for these runs was at (3, 2.12, 35), looking toward (3, 0, 39.8) from the end of the dock. The field of view was 69 degrees with clear weather at 08:24 and seed 727. The samples include the swimming school and water. They do not measure the reel animation or mobile performance.
