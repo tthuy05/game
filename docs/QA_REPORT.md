@@ -1,3 +1,21 @@
+# Little Cabin 1.3.0 verification
+
+14 December 2026 · 314a320 · Windows · Node 24.20.0
+
+- `npm ci` completed with zero reported vulnerabilities. `npm run check` passed TypeScript, ESLint, 61 tests in 13 files, 21 asset families and the production build. The transfer estimate is 196 KiB gzipped.
+- `npm run test:e2e` passed all 20 cases at root. Following the compact layout changes, all 20 passed again under `BASE_PATH=/game/` with two workers. A real catch went straight into the tank, grew while the player slept, survived reload and moved to the bag at its new size.
+- Unit cases cover growth while playing, frozen time, sleep, repeated meals, species caps, two similar fish in the bag, transfer during digestion, name escaping, malformed imports and release. A new browser test loads a schema 3 fixture, names the second of two identical fish, changes its name, feeds the pair, cancels a release, reloads, releases it and checks the remaining fish and journal after another reload.
+- The [1080p benchmark](PERFORMANCE.md) checked the animated model scales during growth. A 21-second local gameplay recording used a controlled tank and the 3× clock setting to show naming, feeding, confirmation and release.
+- On the production preview, `scripts/aquarium.mjs` verified stock, feeding, retrieval, partial meals, import and sound output. With the other audio buses down, the effect peak measured 0.0236 when feeding and 0.0389 on retrieval. With Effects muted the measured peak was below 0.00001.
+- Edge 159, Firefox 162 and Windows WebKit 27.2 passed local startup, movement, pause, save and reload checks. The recovery audit verified backup restore, conflicts, storage quota, restarts and graphics context recovery. The two-day preview run kept a 46 cm carp, released a 35 cm perch and retained eight milestones after export and reload. Physical phones and native Apple Safari remain unverified.
+
+## Public deployment of 1.3.0
+
+- [Run 49226874719](https://github.com/tthuy05/game/actions/runs/49226874719) passed all six shards, build and publish. Deployment 8527371781 served the same five files by SHA-256 as the local build. All 11 public Chromium cases passed. The 9 scenarios requiring development camera controls were skipped on Pages and passed locally and in CI.
+- An isolated browser snapshot taken on the 1.2.0 site held six fish, including two 54 cm carp. On 1.3.0 the player named the carp Mây and Bắp, fed both, moved Mây into the bag and back, cancelled release, saved and reloaded. [Both fish grew to 54.4 cm](screenshots/care/live-grown.jpg). [Releasing Mây](screenshots/care/live-release.jpg) left Bắp in the tank. After reload, the exported world had five fish, an empty fish bag and the original 54 cm record.
+- A separate playthrough on Pages caught a 46 cm carp, named it Nắng, fed it, slept until morning and checked [the 49 cm model and original length](screenshots/care/natural-grown.jpg). After release and reload, the tank and fish bag were empty and the record remained 46 cm. This run used the public save importer to travel between the pier, bed and aquarium. All fish, care and sleep actions used game controls. Neither run reported HTTP or runtime errors.
+- Touch checks on Chromium covered [portrait](screenshots/care/live-phone.jpg), [editing a name](screenshots/care/live-mobile-edit.jpg) and [landscape](screenshots/care/live-landscape.jpg). The landscape check shows all six controls in one row.
+
 # Little Cabin 1.2.0 verification
 
 14 December 2026 · Windows · Node 24.20.0 · Chromium · Project path /game/

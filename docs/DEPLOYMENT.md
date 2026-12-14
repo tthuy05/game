@@ -1,8 +1,12 @@
 # Static deployment
 
-[Play Little Cabin](https://tthuy05.github.io/game/) · [Repository](https://github.com/tthuy05/game) · [Build and deployment](https://github.com/tthuy05/game/actions/runs/49224025135)
+[Play Little Cabin](https://tthuy05.github.io/game/) · [Repository](https://github.com/tthuy05/game) · [Build and deployment](https://github.com/tthuy05/game/actions/runs/49226874719)
 
-## Version 1.2.0
+## Version 1.3.0
+
+GitHub Pages deployment 8527371781 published [314a320](https://github.com/tthuy05/game/commit/314a320d06b02d65ba1f14b80ff897fffb3e681c) on 14 December 2026 at 13:32:29 in Vietnam (UTC+7). All six browser shards passed. The build command ran from 13:32:10 to 13:32:11. The local transfer estimate was 196 KiB gzipped. All five public files returned HTTP 200 and matched the local project build by SHA-256. A browser snapshot from 1.2.0 resumed on Pages and retained separate carp names and lengths. See the [QA report](QA_REPORT.md) for evidence.
+
+## Version 1.2.0 · [Previous run](https://github.com/tthuy05/game/actions/runs/49224025135)
 
 GitHub Pages deployment 8527026813 published [b0eef7c](https://github.com/tthuy05/game/commit/b0eef7cab21d4008c8b13de75d780444bbeabf53) on 14 December 2026 at 13:10:01 in Vietnam (UTC+7). Six CI shards, build and publication succeeded. Vite reported 175 ms and a transfer estimate of 194 KiB gzipped. The index, JavaScript, stylesheet, favicon and Three.js notice returned HTTP 200 with SHA-256 hashes matching the local `/game/` build. See the [QA report](QA_REPORT.md) for save migration and gameplay checks.
 

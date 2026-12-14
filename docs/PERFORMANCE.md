@@ -1,5 +1,16 @@
 # Frame timings
 
+## Growing fish on 314a320
+
+On 14 December 2026, Chrome for Testing 160.0.8195.19 used an RTX 3050 Laptop through ANGLE D3D11 on Windows. At 1920 × 1080 the aquarium held six fish, with Mây selected and the growth panel visible. A development observer sampled 30 seconds of frame intervals per preset at the end of the aquarium update, after a 2.5 second warm-up. [Raw samples summary](benchmarks/care.jsonl)
+
+| Preset | Mean FPS | Median ms | p95 ms | p99 ms | Selected carp, cm |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Balanced | 59.57 | 16.7 | 22.6 | 26.0 | 54.13 → 55.63 |
+| Low | 30.05 | 33.3 | 34.0 | 34.9 | 55.77 → 57.00 |
+
+The second run continued the same meal, with Low capped at 30 FPS. On each update the observer compared all six mesh species and scales against the original catch lengths plus their individual growth rates. The model array remained the same throughout. No mismatches were observed.
+
 ## Aquarium on b0eef7c
 
 On 14 December 2026, Chrome for Testing 160.0.8195.19 on Windows used an RTX 3050 Laptop through ANGLE D3D11. The development build displayed the tank with all six slots occupied at a viewport of 1920 × 1080. For each setting, the existing engine probe measured 30 seconds of rendered frame intervals after a 2.5 second warm-up. A development observer checked species and uniform scale against the save on every update. The [raw data](benchmarks/aquarium.jsonl) lists the species, sizes, resource counts and timings.
