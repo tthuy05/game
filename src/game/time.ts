@@ -1,4 +1,5 @@
 import { grow } from './garden'
+import { growFish } from './aquarium'
 import { mix, clamp } from '../math'
 import { skies, type Save } from './state'
 export const weather: Record<string, number[]> = {
@@ -22,6 +23,7 @@ export function blend(s: Save, seconds: number) {
 export function advance(s: Save, minutes: number) {
   const { clock, sky } = s
   grow(s, minutes)
+  growFish(s, minutes)
   clock.minute += minutes
   clock.day += Math.floor(clock.minute / 1440)
   clock.minute %= 1440

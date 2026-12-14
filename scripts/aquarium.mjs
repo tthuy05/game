@@ -29,13 +29,11 @@ const output = async () => {
 }
 const input = async (s) => {
   p.once('dialog', (d) => d.accept())
-  await p
-    .locator('input[type=file]')
-    .setInputFiles({
-      name: 'fish.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(s)),
-    })
+  await p.locator('input[type=file]').setInputFiles({
+    name: 'fish.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(s)),
+  })
   await expect(act('use')).toContainText('Bể cá')
 }
 try {
@@ -129,7 +127,14 @@ try {
   await expect(act('use')).toContainText('Bể cá')
   const data = await output()
   assert.equal(data.bag.carp, 1)
-  assert.deepEqual(data.fishBag, [{ id: 'carp', size: 37, estimated: false, count: 1 }])
+  assert.deepEqual(
+    data.fishBag.map(({ care, ...f }) => f),
+    [{ id: 'carp', size: 37, estimated: false, count: 1 }],
+  )
+  assert(
+    data.fishBag[0].care.minutes > 0 &&
+      data.tank.every((f) => f.care.minutes >= data.fishBag[0].care.minutes),
+  )
   assert.deepEqual(
     data.tank.map((f) => [f.id, f.size]),
     roster.slice(0, -1),

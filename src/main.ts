@@ -24,8 +24,8 @@ import { water, sow, harvest } from './game/garden'
 import { plants } from './game/state'
 import { Fishing, splashSeconds } from './game/fishing'
 import { Aquarium } from './world/aquarium'
-import { capacity, stockTank, retrieve } from './game/aquarium'
-import { aquariumPanel, fishLabel } from './ui/aquarium'
+import { capacity, feedTank, renameFish, stockTank, retrieve } from './game/aquarium'
+import { aquariumPanel, fishLabel, refreshTank, type TankTab } from './ui/aquarium'
 import { Tackle } from './world/tackle'
 import { Sound } from './audio'
 import { sleep, tick, blend, weather } from './game/time'
@@ -73,7 +73,9 @@ class Game {
   stir = 0
   tackle: Tackle
   aquarium: Aquarium
-  tankTab: 'watch' | 'stock' | 'retrieve' = 'watch'
+  tankTab: TankTab = 'watch'
+  resident = 0
+  tankRefresh = 0
   autoFish = false
   slot = 'mat'
   draft: Decoration = { item: 'rug', variant: 0, rotation: 0 }
@@ -283,6 +285,11 @@ class Game {
     const k = el.name,
       v = el.value,
       n = Number(v)
+    if (this.mode === 'tank' && this.tankTab === 'retrieve' && k === 'specimen' && this.s.tank[n]) {
+      this.resident = n
+      const pin = ui.querySelector('.fish-pin span')
+      if (pin) pin.textContent = this.s.tank[n].name || this.t(this.s.tank[n].id)
+    }
     if (this.mode === 'settings') {
       const key = k as keyof Settings
       if (!tabs[this.tab].includes(key)) return
@@ -504,7 +511,7 @@ class Game {
         )
         break
       case 'dialog':
-        html = this.panel('about', `<p>Little Cabin · 1.2.0</p><p>${t('credits')}</p>`)
+        html = this.panel('about', `<p>Little Cabin · 1.3.0</p><p>${t('credits')}</p>`)
         break
       case 'photo': {
         ui.classList.remove('shade')
@@ -611,7 +618,7 @@ class Game {
       case 'tank':
         ui.className = 'playing aquarium'
         html =
-          aquariumPanel(this.s, t, this.tankTab) +
+          aquariumPanel(this.s, t, this.tankTab, this.resident) +
           '<div class="bar">' +
           this.musicButton() +
           b('back', 'close', 'round') +
@@ -623,7 +630,8 @@ class Game {
         const f = this.fish,
           done = f.phase === 'result'
         if (f.phase === 'releasing') {
-          html = '<div class="activity" role="status">' + t('releasing') + '</div>'
+          const detail = f.fromTank ? escapeHtml(fishLabel(f.fromTank, t)) + ' · ' : ''
+          html = '<div class="activity" role="status">' + detail + t('releasing') + '</div>'
           break
         }
         html = `<div class="bar">${this.musicButton()}</div><div class="activity"><strong>${icon('fish')} ${done ? t(f.fish) + ' · ' + f.size + ' cm' : t(f.phase)}</strong>${done ? b('release') : f.phase === 'bite' ? b('reel', 'reel', 'primary') : ''}${done ? b('toTank', this.s.tank.length >= capacity ? 'tankFull' : 'toTank', '', this.s.tank.length >= capacity) : ''}${b('back', done ? 'keep' : 'cancel')}</div>`
@@ -670,12 +678,22 @@ class Game {
               .filter(([id, n]) => n && (!cat || cat.includes(id)))
               .map(([id, n]) => `<div title="${t(id)}">${t(id)} <strong>× ${n}</strong></div>`)
               .join('') || t('empty')
-          }</div>${this.filter === 'fish' ? '<p>' + t('tankHint') + '</p>' + this.s.fishBag.map((f) => fishLabel(f, t) + ' × ' + f.count).join(' • ') + (this.s.fishBag.some((f) => f.estimated) ? '<small>' + t('fishEstimate') + '</small>' : '') : ''}`,
+          }</div>${this.filter === 'fish' ? '<p>' + t('tankHint') + '</p>' + this.s.fishBag.map((f) => escapeHtml(fishLabel(f, t)) + ' × ' + f.count).join(' • ') + (this.s.fishBag.some((f) => f.estimated) ? '<small>' + t('fishEstimate') + '</small>' : '') : ''}`,
         )
         break
       }
     }
     ui.innerHTML = html
+    const name = ui.querySelector<HTMLInputElement>('input[name=fishName]')
+    if (name) {
+      name.focus()
+      name.select()
+      name.onkeydown = (e) => {
+        if (e.key === 'Enter' && !e.isComposing && !e.repeat) this.action('saveName')
+      }
+    }
+    if (mode === 'tank' && this.tankTab === 'toLake')
+      ui.querySelector<HTMLButtonElement>('[data-act=watchTank]')?.focus()
     const file = ui.querySelector<HTMLInputElement>('input[type=file]')
     if (file)
       file.onchange = () => {
@@ -931,10 +949,34 @@ class Game {
         break
       case 'feedFish':
         if (this.mode === 'tank' && this.s.tank.length) {
+          if (feedTank(this.s)) this.dirty()
+          refreshTank(ui, this.s, this.t, this.resident)
           this.aquarium.feed(this.view.t)
           this.audio.effect('feedFish')
         }
         break
+      case 'saveName': {
+        const input = ui.querySelector<HTMLInputElement>('[name=fishName]')
+        if (this.mode !== 'tank' || !input || !renameFish(this.s.tank[this.resident], input.value)) return
+        this.dirty()
+        this.action('watchTank')
+        break
+      }
+      case 'releaseResident':
+        if (
+          this.mode === 'tank' &&
+          this.tankTab === 'toLake' &&
+          this.fish.releaseFromTank(this.s, this.resident)
+        ) {
+          this.dirty()
+          this.audio.effect('retrieve')
+          this.tankTab = 'watch'
+          this.resident = Math.max(0, Math.min(this.resident, this.s.tank.length - 1))
+          this.show('fish')
+        }
+        break
+      case 'rename':
+      case 'toLake':
       case 'stock':
       case 'retrieve':
       case 'watchTank':
@@ -945,13 +987,14 @@ class Game {
         break
       case 'transfer': {
         const choice = ui.querySelector<HTMLSelectElement>('select[name=specimen]')
-        if (this.mode !== 'tank' || !choice || this.tankTab === 'watch') return
+        if (this.mode !== 'tank' || !choice || !['stock', 'retrieve'].includes(this.tankTab)) return
         const i = choice.selectedIndex,
           added = this.tankTab === 'stock'
         const fish = added ? this.s.fishBag[i] : this.s.tank[i]
         if (!fish || !(added ? stockTank(this.s, fish) : retrieve(this.s, i))) return
         this.dirty()
         this.audio.effect(this.tankTab)
+        this.resident = added ? this.s.tank.length - 1 : Math.max(0, Math.min(i, this.s.tank.length - 1))
         this.tankTab = 'watch'
         this.show('tank')
         this.note(fishLabel(fish, this.t) + ' · ' + this.t(added ? 'tankArrival' : 'bag'))
@@ -967,6 +1010,10 @@ class Game {
         break
       case 'back':
         if (this.mode === 'tank' && this.tankTab !== 'watch') return this.action('watchTank')
+        if (this.mode === 'fish' && this.fish.fromTank) {
+          this.fish.cancel()
+          return this.show('tank')
+        }
         if (this.mode === 'fish' && this.fish.phase === 'result') this.audio.effect('keep')
         if (this.mode === 'settings') return this.show(this.running ? 'pause' : 'menu')
         if (this.mode === 'album') return this.show(this.albumReturn)
@@ -999,6 +1046,13 @@ class Game {
         }
         break
       default:
+        if (cmd.startsWith('resident:') && this.mode === 'tank') {
+          const index = Number(cmd.slice(9))
+          if (!this.s.tank[index]) return
+          this.resident = index
+          this.show('tank')
+          ui.querySelector<HTMLButtonElement>('[aria-pressed=true][data-act^="resident:"]')?.focus()
+        }
         if (cmd.startsWith('tab:')) {
           this.tab = cmd.slice(4)
           this.show('settings')
@@ -1077,6 +1131,7 @@ class Game {
       this.audio.effect(id, Math.max(-0.8, Math.min(0.8, side / 2.94)))
     if (id === 'tank') {
       this.tankTab = 'watch'
+      this.resident = 0
       return this.show('tank')
     }
     if (id === 'desk') return this.action('decor')
@@ -1147,6 +1202,7 @@ class Game {
     }
     if (this.mode === 'fish' && document.hasFocus()) {
       const prev = this.fish.phase,
+        pet = this.fish.fromTank,
         elapsed = this.fish.elapsed
       this.fish.step(this.s, dt, this.autoFish)
       if (prev === 'releasing' && elapsed < splashSeconds && this.fish.elapsed >= splashSeconds) {
@@ -1161,10 +1217,19 @@ class Game {
         }
         if (this.fish.phase === 'bite') this.audio.effect('bite')
         if (this.fish.phase === 'reeling') this.audio.effect('reel')
-        this.show(this.fish.phase === 'idle' ? 'play' : 'fish')
+        if (pet && this.fish.phase === 'idle') {
+          this.show('tank')
+          this.note((pet.name || this.t(pet.id)) + ' · ' + this.t('lakeDone'))
+        } else this.show(this.fish.phase === 'idle' ? 'play' : 'fish')
       }
     }
-    if (this.running && this.mode === 'play' && !this.failure && (this.saveTimer += dt) > 32)
+    const watching = this.mode === 'tank' && this.tankTab === 'watch' && document.hasFocus()
+    if (
+      this.running &&
+      (this.mode === 'play' || watching) &&
+      !this.failure &&
+      (this.saveTimer += dt) > 32
+    )
       void this.persist()
     if (this.quiet) tick(this.quiet, dt, true)
     this.input.step(dt, this.mode === 'photo' ? this.s.player : undefined)
@@ -1177,7 +1242,11 @@ class Game {
       }
     }
     this.walked += this.input.moved
-    if (this.mode === 'play' || this.mode === 'seat') tick(this.s, dt)
+    if (this.mode === 'play' || this.mode === 'seat' || watching) tick(this.s, dt)
+    if (watching && (this.tankRefresh += dt) >= 0.2) {
+      refreshTank(ui, this.s, this.t, this.resident)
+      this.tankRefresh = 0
+    }
   }
   draw(dt: number) {
     if (this.fade > 0) {
@@ -1216,7 +1285,15 @@ class Game {
       if (prompt.textContent !== title) prompt.textContent = title
     }
     this.view.reduced = this.reduce
-    this.view.draw(dt, this.quiet ?? this.s, this.input, menu, this.seat, this.mode === 'fish')
+    this.view.draw(
+      dt,
+      this.quiet ?? this.s,
+      this.input,
+      menu,
+      this.seat,
+      this.mode === 'fish',
+      !!this.fish.fromTank,
+    )
     if (!this.reduce && this.prefs.sway && this.mode === 'play') {
       this.stride += this.walked * 6
       this.view.engine.camera.position.y += 0.019 * Math.sin(this.stride)
@@ -1241,6 +1318,16 @@ class Game {
     }
     if (this.mode === 'tank') this.aquarium.focus(this.view.engine.camera)
     this.aquarium.update(this.s.tank, this.view.t, this.view.engine.camera)
+    if (this.mode === 'tank') {
+      const pin = ui.querySelector<HTMLElement>('.fish-pin')
+      if (pin) {
+        const point = this.aquarium.labelPosition(this.resident, this.view.engine.camera)
+        if (point) {
+          pin.style.left = (1 + point.x) * 50 + '%'
+          pin.style.top = (1 - point.y) * 50 + '%'
+        }
+      }
+    }
     this.tackle.update(
       this.fish,
       this.view.engine.camera,

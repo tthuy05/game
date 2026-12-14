@@ -19,3 +19,4 @@ All tasks have priority P0. Run npm run check and npm run test:e2e at each miles
 |M11|M10|DONE|docs, release|full regression, licenses, gate 27 and remote audit|
 |M12|M11|DONE|fish, tackle, lake, sound|Five fish models at real scale, swim, lift, keep and release at both spots. Verify music switch, reload, audio, visual QA and redeploy.|
 |M13|M12|DONE|aquarium, fish inventory, action sounds|Keep individual lengths, migrate saves, transfer, feed, swim and return fish. Verify game audio, visuals, CI and Pages.|
+|M14|M13|VERIFYING|aquarium care|Feed for gradual growth, track and name individual fish, confirm release into lake. Verify save upgrade, visuals, CI and Pages.|

@@ -728,18 +728,102 @@ button[data-act='chill'][aria-pressed='true'] {
   font-variant-numeric: tabular-nums;
 }
 .tank-panel {
-  bottom: max(3%, env(safe-area-inset-bottom));
-  max-height: 27%;
+  bottom: max(2%, env(safe-area-inset-bottom));
+  max-height: 32%;
   overflow: auto;
   width: max-content;
-  max-width: min(96%, 56rem);
+  max-width: min(96%, 68rem);
   text-align: center;
+  padding: 0.62em 0.9em;
+  background: linear-gradient(150deg, #173931f7, #0f2926f7);
+  box-shadow: 0 9px 26px #06141233;
+}
+.tank-edit strong {
+  display: block;
+  color: var(--gold);
+  margin-bottom: 0.4em;
+  overflow-wrap: anywhere;
+}
+.tank-edit input {
+  font-size: 1rem;
+  width: 15em;
+  max-width: 100%;
+  user-select: text;
+}
+.tank-edit .tank-buttons {
+  margin-top: 0.55em;
+}
+.fish-pin {
+  position: absolute;
+  pointer-events: none;
+  background: #102c27e8;
+  border: 1px solid #ffe9b775;
+  border-radius: 2em;
+  padding: 0.24em 0.85em;
+  font-size: 0.82em;
+  font-weight: 600;
+  color: #ffe4b0;
+  transform: translate(-50%, calc(-100% - 6px));
+  max-width: 30vw;
+  white-space: nowrap;
+  box-shadow: 0 2px 10px #0619183d;
+}
+.fish-pin span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fish-pin:after {
+  position: absolute;
+  content: '';
+  left: 50%;
+  bottom: -5px;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-bottom: none;
+  border-top-color: var(--gold);
+}
+.tank-care {
+  font-size: 0.86em;
+  color: #c4dece;
+  margin: 0.35em 0 0.6em;
+  font-variant-numeric: tabular-nums;
+}
+.tank-care progress {
+  width: 6em;
+  height: 0.55em;
+  margin-right: 0.8em;
+  vertical-align: middle;
+  accent-color: #aed7aa;
 }
 .tank-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
   font-size: 0.9em;
   line-height: 1.5;
   font-weight: 600;
-  margin-bottom: 0.45em;
+  font-variant-numeric: tabular-nums;
+}
+.tank-label button {
+  padding: 0.28em 0.66em;
+  color: var(--paper);
+  font-weight: 500;
+  min-height: 34px;
+  background: #ffffff09;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  border-radius: 2em;
+}
+.tank-label button[aria-pressed='true'] {
+  color: #ffdea2;
+  border-color: #e9c68788;
+  background: #ffcf8024;
+}
+.tank-buttons button {
+  padding: 0.42em 0.92em;
 }
 .tank-buttons {
   display: flex;
@@ -753,11 +837,6 @@ button[data-act='chill'][aria-pressed='true'] {
   padding: 0 0.6em;
   border-color: var(--edge);
   background: #1d3b35;
-}
-.tank-label span {
-  display: inline-block;
-  margin: 0.06em 0.65em;
-  white-space: nowrap;
 }
 .tank-buttons button:disabled {
   box-shadow: none;
@@ -781,7 +860,7 @@ button[data-act='chill'][aria-pressed='true'] {
   }
   .tank-panel {
     padding: 0.66em;
-    max-height: 40%;
+    max-height: 43%;
   }
   .tank-panel select {
     width: 100%;
@@ -814,8 +893,22 @@ button[data-act='chill'][aria-pressed='true'] {
   }
   .tank-label {
     margin-bottom: 0;
-    max-height: 2.9em;
+    flex-wrap: nowrap;
+    justify-content: safe center;
+    max-height: 3.7em;
     overflow: auto;
+  }
+  .tank-label button {
+    flex: none;
+    font-size: 0.93em;
+    padding: 0.15em 0.42em;
+    min-height: 31px;
+  }
+  .tank-care {
+    margin: 0.15em 0;
+  }
+  .tank-edit {
+    max-height: 53%;
   }
   .tank-buttons button {
     padding: 0.33em 0.69em;

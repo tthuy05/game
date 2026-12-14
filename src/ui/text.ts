@@ -29,6 +29,19 @@ tank|Bể cá|Aquarium
 toTank|Thả vào bể|Add to tank
 toBag|Đưa về túi|Return to bag
 feedFish|Cho ăn|Feed
+feedHint|Mỗi bữa giúp cá lớn dần suốt 1 giờ trong game.|One meal supports growth for one in-game hour.
+fishName|Tên cá|Fish name
+nameFish|Đặt tên|Name fish
+renameFish|Đổi tên|Rename
+nameHint|Để trống để xóa tên|Leave blank to clear
+saveName|Lưu tên|Save name
+adult|Đã trưởng thành|Fully grown
+mealLeft|phút nữa|in-game min left
+toLake|Thả về hồ|Release to lake
+lakeConfirm|Thả cá này về hồ? Bạn sẽ không thể lấy lại cá.|Release this fish into the lake? You cannot take it back.
+confirmRelease|Xác nhận thả|Confirm release
+lakeDone|Đã về hồ|Back in the lake
+catchLength|Lúc câu|Caught at
 inTank|Trong bể|In tank
 tankFull|Bể đã đầy|Tank full
 tankEmpty|Câu cá ở hồ rồi chọn Thả vào bể.|Catch a fish at the lake, then choose Add to tank.

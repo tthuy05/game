@@ -65,7 +65,7 @@ it('migrates legacy quantities once without inventing exact lengths or stocking 
   Reflect.deleteProperty(old, 'fishBag')
   Reflect.deleteProperty(old, 'tank')
   const s = validate(old)
-  expect(s.schemaVersion).toBe(3)
+  expect(s.schemaVersion).toBe(4)
   expect(s.fishBag).toEqual([{ ...carp(44), count: 2, estimated: true }])
   expect(s.tank).toHaveLength(0)
   trade(s, { carp: 1 }, carp(44))
@@ -88,9 +88,9 @@ it('keeps the largest catch inside the glass through a full turn', () => {
     boundZ = 0
   for (let i = 0; i < capacity; i++)
     for (let n = 0; n < 600; n++) {
-      const { x, z, yaw } = tankPose(i, 6, 0.73, n / 20)
-      boundX = Math.max(boundX, Math.abs(x) + 0.365 * Math.abs(Math.cos(yaw)))
-      boundZ = Math.max(boundZ, Math.abs(z) + 0.365 * Math.abs(Math.sin(yaw)))
+      const { x, z, yaw } = tankPose(i, 6, 0.78, n / 20)
+      boundX = Math.max(boundX, Math.abs(x) + 0.39 * Math.abs(Math.cos(yaw)))
+      boundZ = Math.max(boundZ, Math.abs(z) + 0.39 * Math.abs(Math.sin(yaw)))
     }
   expect(boundX).toBeLessThan(tankSite.width / 2)
   expect(boundZ).toBeLessThan(tankSite.depth / 2)

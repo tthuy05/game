@@ -90,7 +90,15 @@ export class View {
   toggle(open: boolean) {
     this.world.closed = !open
   }
-  draw(dt: number, s: Save, input: Input, menu: boolean, seat: string, fishing: boolean) {
+  draw(
+    dt: number,
+    s: Save,
+    input: Input,
+    menu: boolean,
+    seat: string,
+    fishing: boolean,
+    releaseAtPier = false,
+  ) {
     const { camera } = this.engine,
       { x, z, pitch, yaw } = input.pose
     const h = s.house
@@ -109,6 +117,8 @@ export class View {
     camera.position.set(x, input.eye + 1.64, z)
     camera.rotation.set(pitch, Math.PI + yaw, 0, 'YXZ')
     if (fishing) camera.rotation.set(-0.415, Math.PI, 0, 'YXZ')
+    // A cutaway at the pier leaves the player's position and save in the cabin.
+    if (releaseAtPier) camera.position.set(3, 2.12, 35)
     if (seat) {
       const pos = seats[seat]
       this.seatEase += (1 - this.seatEase) * speed

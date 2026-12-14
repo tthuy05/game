@@ -4,7 +4,7 @@ import { group, Models, Materials } from './models'
 import type { Tackle } from './tackle'
 import { wag } from './fish'
 import { random, smooth } from '../math'
-import type { Specimen } from '../game/aquarium'
+import { lengthCm, type Specimen } from '../game/aquarium'
 
 const { sin, cos, PI } = Math
 const half = site.width / 2,
@@ -202,6 +202,7 @@ export class Aquarium {
   private bubbles
   private crumbs
   private matrix = new T.Object3D()
+  private pin = new T.Vector3()
   private fed = -Infinity
   private added = -Infinity
   constructor(
@@ -230,6 +231,14 @@ export class Aquarium {
   reset() {
     this.fed = this.added = -Infinity
   }
+  labelPosition(index: number, cam: T.PerspectiveCamera) {
+    const model = this.stock[index]
+    if (!model) return
+    cam.updateMatrixWorld()
+    this.pin.copy(model.position).add(this.root.position)
+    this.pin.y += model.scale.x * 0.25 + 0.035
+    return this.pin.project(cam)
+  }
   focus(cam: T.PerspectiveCamera) {
     const halfHeight = Math.max(1.09, 1.51 / cam.aspect)
     const dist = Math.min(4.1, halfHeight * 1.97)
@@ -247,15 +256,11 @@ export class Aquarium {
     this.root.visible = cam.position.distanceToSquared(this.root.position) < 18 * 18
     if (!this.root.visible) return
     if (!tank.length) this.fed = -Infinity
-    if (
-      tank.length !== this.stock.length ||
-      tank.some((fish, i) => fish.id !== this.stock[i].name || fish.size / 100 !== this.stock[i].scale.x)
-    ) {
+    if (tank.length !== this.stock.length || tank.some((fish, i) => fish.id !== this.stock[i].name)) {
       if (tank.length > this.stock.length) this.added = t
       for (const item of this.stock) this.root.remove(item)
       this.stock = tank.map((f) => {
         const model = this.tackle.cloneFish(f.id)
-        model.scale.setScalar(f.size / 100)
         this.root.add(model)
         return model
       })
@@ -264,6 +269,7 @@ export class Aquarium {
     const since = t - this.fed
     const eat = smooth(0, 1.5, since) * (1 - smooth(2.1, 4.9, since))
     this.stock.forEach((model, i) => {
+      model.scale.setScalar(lengthCm(tank[i]) / 100)
       const pose = tankPose(i, this.stock.length, model.scale.x, t)
       const arrive = i === this.stock.length - 1 ? 1 - smooth(0, 1.6, t - this.added) : 0
       const u = Math.max(arrive, 0.94 * eat)

@@ -89,8 +89,8 @@ export function uniqueId(): string {
 export function newSave(name = 'Mơ'): Save {
   const now = new Date().toISOString()
   return {
-    schemaVersion: 3,
-    gameVersion: '1.2.0',
+    schemaVersion: 4,
+    gameVersion: '1.3.0',
     saveId: uniqueId(),
     createdAt: now,
     updatedAt: now,

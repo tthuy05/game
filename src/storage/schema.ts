@@ -1,4 +1,12 @@
-import { legacyFish, capacity } from '../game/aquarium'
+import {
+  legacyFish,
+  capacity,
+  stackKey,
+  nameLimit,
+  cleanName,
+  maxMinutes,
+  mealMinutes,
+} from '../game/aquarium'
 import { items, newSave, plants, skies, species, type Save } from '../game/state'
 import { places } from '../game/spots'
 import { plots, spawn, dock, shore } from '../world/layout'
@@ -55,12 +63,17 @@ export function validate(raw: unknown): Save {
       .filter((id) => s.bag[id] > 0)
       .map((id) => ({ ...legacyFish(s, id), count: s.bag[id] }))
   }
+  const legacy = s.schemaVersion === 3
+  if (legacy) {
+    s.schemaVersion = 4
+    s.gameVersion = ref.gameVersion
+  }
   // Inventory expands with every new crop, fish, drink and reward.
   // Require starter keys but validate every stack against the complete item registry below.
   checkShape(s, { ...ref, bag: {} })
   for (const id of Object.keys(ref.bag)) assert(Object.hasOwn(s.bag, id))
   assert(
-    s.schemaVersion === 3 &&
+    s.schemaVersion === ref.schemaVersion &&
       s.worldSeed === 727 &&
       s.gameVersion.length <= 24 &&
       s.saveId.length <= 80 &&
@@ -91,17 +104,34 @@ export function validate(raw: unknown): Save {
   assert(s.tank.length <= capacity)
   const totals: Record<string, number> = {}
   const keys = new Set<string>()
-  const fishShape = { id: '', size: 0, estimated: false }
+  for (const group of [s.tank, s.fishBag])
+    for (const f of group) {
+      const named = !legacy && Object.hasOwn(f, 'name')
+      const raised = !legacy && Object.hasOwn(f, 'care')
+      checkShape(f, {
+        id: '',
+        size: 0,
+        estimated: false,
+        ...(named && { name: '' }),
+        ...(raised && { care: { minutes: 0, target: 0 } }),
+        ...(group === s.fishBag && { count: 1 }),
+      })
+      assert(species.includes(f.id) && range(f.size, 1, 73, true))
+      if (f.name !== undefined)
+        assert(f.name && f.name.length <= nameLimit && cleanName(f.name) === f.name)
+      if (f.care) {
+        const { minutes, target } = f.care
+        const max = maxMinutes(f)
+        assert(range(target, 1, max, true) && (target === max || target % mealMinutes === 0))
+        assert(range(minutes, Math.floor((target - 1) / mealMinutes) * mealMinutes, target))
+      }
+    }
   for (const f of s.fishBag) {
-    checkShape(f, { ...fishShape, count: 1 })
-    assert(species.includes(f.id))
-    const key = [f.id, f.size, f.estimated].join('-')
+    const key = stackKey(f)
     assert(!keys.has(key) && range(f.count, 1, 999999, true))
     keys.add(key)
     totals[f.id] = (totals[f.id] ?? 0) + f.count
   }
-  for (const f of s.tank) checkShape(f, fishShape)
-  for (const f of [...s.tank, ...s.fishBag]) assert(species.includes(f.id) && range(f.size, 1, 73, true))
   for (const id of species) assert((totals[id] ?? 0) === (s.bag[id] ?? 0))
   assert(s.garden.length === plots.length)
   s.garden.forEach((v, i) => {

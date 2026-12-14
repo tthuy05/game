@@ -36,8 +36,11 @@ Nhạc piano mặc định bật sau thao tác đầu tiên. Nhấn **M** hoặc
 Khi thu dây, chọn **Thả vào bể** để chuyển con cá vừa câu thẳng về nhà. Nếu chọn **Giữ cá**, bạn có thể chuyển sau. Khi bước vào cabin, nhìn sang trái cạnh cửa sổ, hướng vào bể rồi nhấn **E** hoặc chạm **Bể cá**.
 
 - **Thả vào bể** mở danh sách cá trong túi theo loài và chiều dài. Bể chứa tối đa 6 con.
-- **Cho ăn** rắc thức ăn trên mặt nước. Cá bơi lên đớp mồi. Không có hình phạt khi bạn vắng mặt.
-- **Đưa về túi** cho phép chọn từng con. Kỷ lục trong nhật ký vẫn được giữ.
+- **Cho ăn** để cả đàn bơi lên đớp mồi và lớn dần trong 1 giờ trong game (khoảng 60 giây ở tốc độ mặc định). Cá chép tăng tối đa 3 cm mỗi bữa, cá ánh bạc 1 cm, các loài còn lại 2 cm. Mỗi loài có giới hạn trưởng thành riêng. Cho ăn liên tục không cộng dồn bữa.
+- Cá vẫn lớn khi bạn đi dạo hoặc ngủ qua đêm. Khi tạm dừng, đóng game hay đưa cá về túi, quá trình này tạm ngưng. Cá không bị đói hoặc nhỏ đi.
+- Chọn một con ở hàng dưới bể. Nhãn sẽ đi theo con cá đó. Nhấn **Đặt tên** hoặc **Đổi tên**, nhập tên và chọn **Lưu tên**. Để trống nếu muốn xóa tên.
+- **Đưa về túi** giữ lại tên, chiều dài và phần bữa ăn còn lại của từng con. Thả cá vào lại bể để nuôi tiếp.
+- Chọn **Thả về hồ** rồi **Xác nhận thả** để xem cá bơi về hồ. Thao tác này không thể hoàn tác. Nhật ký vẫn giữ kỷ lục đo lúc câu.
 - Nhấn **H** để ngắm bể toàn màn hình, **Esc** để trở lại. Chỉnh tiếng thao tác ở **Cài đặt → Âm thanh → Hiệu ứng**.
 
 ![Đàn cá trong bể cạnh cửa sổ](docs/screenshots/aquarium/school.jpg)

@@ -142,7 +142,7 @@ try {
   await click('restore')
   await act('pause').waitFor()
   await saved()
-  assert.equal((await dbAction('get')).schemaVersion, 3)
+  assert.equal((await dbAction('get')).schemaVersion, 4)
   console.log('Backup restored')
   await pause()
   await click('settings')

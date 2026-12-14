@@ -1,6 +1,6 @@
 import { random } from '../math'
 import { species, trade, type Save } from './state'
-import { typicalLengths } from './aquarium'
+import { lengthCm, typicalLengths, type Specimen } from './aquarium'
 import { now } from './time'
 export const reelSeconds = 1.28
 export const releaseSeconds = 1.85
@@ -13,6 +13,7 @@ export class Fishing {
   bank = false
   fish = ''
   size = 0
+  fromTank?: Specimen
   private draw = random(2)
   start(s: Save, bank: boolean) {
     if (this.phase !== 'idle') return
@@ -33,6 +34,7 @@ export class Fishing {
     return { id: this.fish, size: this.size, estimated: false }
   }
   cancel() {
+    this.fromTank = undefined
     this.phase = 'idle'
     this.elapsed = 0
   }
@@ -70,6 +72,17 @@ export class Fishing {
     if (this.phase !== 'result' || !trade(s, { [this.fish]: -1 }, this.specimen)) return false
     this.phase = 'releasing'
     this.elapsed = 0
+    return true
+  }
+  releaseFromTank(s: Save, index: number) {
+    if (this.phase !== 'idle' || !Number.isInteger(index) || !s.tank[index]) return false
+    const [fish] = s.tank.splice(index, 1)
+    this.fromTank = fish
+    this.fish = fish.id
+    this.size = lengthCm(fish)
+    this.bank = false
+    this.phase = 'releasing'
+    this.elapsed = -0.85
     return true
   }
 }

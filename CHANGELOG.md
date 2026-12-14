@@ -1,5 +1,11 @@
 # Little Cabin
 
+## 1.3.0 · 14 December 2026
+
+- Feed the aquarium to grow each fish over an in-game hour, with a different adult size for each species.
+- Select individual fish, follow their name tags and rename them. Names and partial meals travel with fish in the bag.
+- Confirm a release to see the chosen fish swim back into the lake at its current size. The journal keeps the original catch record.
+
 ## 1.2.0 · 14 December 2026
 
 - Watch up to six fish swim in the planted cabin aquarium, feed them and move them between the tank and the bag.
