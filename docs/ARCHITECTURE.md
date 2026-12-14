@@ -21,3 +21,12 @@ Schema 2 validates file size, object shape, IDs, finite values and bounds. Versi
 ## Build and diagnostics
 
 Vite resolves static paths relative to the build by default. The Pages job uses its own project base. Playwright exercises the production preview and a dev-only fixture for initial player poses. Dev URL parameters include `pose=x,z,yaw,pitch`, `cam=x,y,z,targetX,targetY,targetZ` and `sky=rain`. The benchmark sends the scenario event with hour, sky, camera profile and preset. Keep these adapters behind import.meta.env.DEV. Production has no debug panel or test route.
+
+
+
+## Decision record
+
+- **Collision** uses a shared terrain function, a radius around the player, step-height checks and rectangular building proxies. Slopes, the shore and porch steps are deterministic in tests. Add collision data in layout or the owning scene builder when adding furniture along a path.
+- **Water** uses a secondary clipped view so nearby trees and the jetty reflect at the correct perspective. Quality settings control target size and refresh cadence. Low uses a sky approximation to keep the scene playable on software WebGL.
+- **Delivery** uses Vite relative paths at root and a base supplied by configure-pages for a project site. The repository can move without baking a username into runtime code. No third-party download or asset decoder is needed at play time.
+- **Storage** keeps a revision in the same transaction as the save and backup. It prevents two tabs silently replacing one another's progress. A conflicting session can be exported before reload. A save never includes runtime graphics objects, audio buffers or photo blobs.

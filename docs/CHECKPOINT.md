@@ -1,23 +1,30 @@
 # Current checkpoint
-- Updated 2026-12-14T05:17:08.1591458Z on main
-- Verified and pushed code 325640480ebd75e94f7f3d6839080c13d89ee255
-- M10 DONE. Deployed at https://tthuy05.github.io/game/
-- M11 VERIFYING. Finish cross-browser checks and the QA record, then tag the verified release.
+- Updated 2026-12-14T05:18:41.2013960Z on main
+- Last verified and pushed before this documentation change — b65e0d9
+- Release code — 325640480ebd75e94f7f3d6839080c13d89ee255
+- Release 1.0.0 deployed and verified at https://tthuy05.github.io/game/
+- M11 DONE. All release gates in section 27 reviewed. The version tag identifies the final documentation commit.
 
 ## Work completed since previous checkpoint
-GitHub Actions run 49123569312 passed all six shards. Pages deployment 8514311364 succeeded. Public HTML, CSS, JS, SVG and license match the /game/ build.
+Verified the public two-day journey, browser compatibility, audio and final static output. Added the release notes, reports, installation and gameplay instructions.
 
 ## Relevant files and symbols
-See docs/DEPLOYMENT.md, scripts/audit.mjs, scripts/journey.mjs and tests/e2e.
+- README.md covers play, controls, save portability and local builds.
+- docs/QA_REPORT.md maps the release checklist to the tests and screenshots.
+- docs/PERFORMANCE.md records 1080p measurements and limits.
+- docs/DEPLOYMENT.md records build time, URLs and the publishing workflow.
 
 ## Checks
-Production preview passed 16 of 16 at both root and subpath. Public site passed all nine applicable Chromium tests and the recovery audit on 14 December 2026.
+- PASS npm ci, npm run check, 43 unit cases, 18 asset families, 182 KiB compressed estimate.
+- PASS npm run test:e2e, 16 scenarios at root and 16 on /game/.
+- PASS GitHub run 49123569312, deployment 8514311364, five SHA-256 comparisons, nine public Chromium cases and four verification scripts.
+- PASS desktop Edge, Firefox and WebKit smoke. Native mobile FPS and Safari on Apple devices remain unverified.
 
 ## Uncommitted changes and risks
-Release documentation is in progress. Native mobile testing remains outside this Windows runner.
+Release documentation only. The application and workflow match the deployed code. Saves are local to the browser and origin.
 
 ## Active blockers
 None.
 
 ## Next ready tasks in order
-M11 finish live verification, review docs and push the release tag.
+No remaining release tasks. For future changes check git status and git log, then use the relevant checks in docs/QA_REPORT.md.

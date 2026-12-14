@@ -1,0 +1,92 @@
+# Little Cabin 1.0.0 verification
+
+13–14 December 2026 · Windows · Intel Core i5-12500H · NVIDIA GeForce RTX 3050 Laptop · Node 24.20.0 · npm 11.19.0 · Playwright 1.66.0.
+
+Release code [3256404](https://github.com/tthuy05/game/commit/325640480ebd75e94f7f3d6839080c13d89ee255) includes the save fix from c8c95a2. See [the release history](DEVELOPMENT_LOG.md) for the verification steps.
+
+## Build and browser runs
+
+| Check | Result |
+| --- | --- |
+| `npm ci` | PASS. Lockfile install, 141 packages added. The install audit reported zero vulnerabilities. |
+| `npm run check` | PASS. TypeScript, ESLint, 43 Vitest cases across 10 files, verification of 18 asset families, Vite production build and size budget. |
+| `npm run test:e2e` at root | PASS. 16 of 16, including the door unlock and inventory fix. |
+| `BASE_PATH=/game/` with `npm run check` and `npm run test:e2e` | PASS. 16 of 16, including production reload under the project path. |
+| `node scripts/browsers.mjs` | PASS. Edge 159.0.4402.55, Firefox 162.0 and WebKit 27.2 on Windows loaded the build, started a session, received movement input, paused, saved and continued after reload. |
+| `node scripts/journey.mjs` at Low | PASS on local /game/. One save across two days kept a fish, two daisies, one coffee, a rug variant, photo record, cat name and eight milestones. Travel between activities uses the JSON importer with only the player pose changed. |
+| `node scripts/sound.mjs` | PASS on local /game/. A Web Audio analyser detected the first master connection after a click, then sampled RMS levels of 0.0082 at the porch, 0.0295 in rainy weather at the jetty, 0.0182 in the cabin and zero when muted. |
+| Resource checks | PASS for sampled scenes. See [frame pacing and quality changes](PERFORMANCE.md). |
+
+## Public deployment
+
+[GitHub Actions](https://github.com/tthuy05/game/actions/runs/49123569312) completed successfully on 13 December. The [public game](https://tthuy05.github.io/game/) passed the following checks on 14 December 2026. [Menu captured from the live website](screenshots/live-menu.jpg).
+
+- All five files served under /game/ returned HTTP 200 with the expected MIME types and SHA-256 digests. The production script contained no development pose command, scenario event or local server address.
+- With `SITE_URL=https://tthuy05.github.io/game/`, `npm run test:e2e -- boot pause door photo save settings` passed all nine production cases in Chromium. The other seven tests use a development fixture absent from the public bundle.
+- `node scripts/audit.mjs` passed on the local subpath and the published site. It confirmed pointer lock, a 1152 × 720 photograph, conflict and backup handling, repeated restarts, simulated quota failures and context loss recovery. No HTTP or runtime errors were observed.
+- `node scripts/journey.mjs` on the published site passed. The final exported record included a 30 cm trout, daisies, coffee, a rug, a garden photograph entry and eight milestones. The one bean awarded for sleeping and one consumed for coffee left four beans.
+- `node scripts/browsers.mjs` passed on the published site with Edge 159, Firefox 162 and WebKit 27.2 on Windows. Each run started a new game, paused, saved and continued after reloading.
+- `node scripts/sound.mjs` passed on the published site. Measured RMS was 0.0075 at the porch, 0.0309 at the rainy jetty, 0.0177 in the cabin and zero when muted.
+
+## Release checklist
+
+| Section | Review |
+| --- | --- |
+| 27.1 | Menu, load, recovery, return to cabin, input, collision, indoor and outdoor locations, five weather profiles, fishing, gardening, brewing, furnishing, pet, journal, photos and temporary relaxation covered below. The catalog has 12 decorations at eight slots, seven discoveries and 16 one-time awards. There is no combat, fail timer, login, tracking, advertising or gameplay server. |
+| 27.2 | Reviewed eight real camera views and five UI captures, generated materials, shelter, lighting and reflections. Five quality levels affect scale, visibility and reflection cost. The build verifies the [asset catalog and Three.js notice](ASSET_LICENSES.md). |
+| 27.3 | Save and settings validation, previous version migration, export, import, reset confirmation, backup, conflicts and quota tested. Keyboard, mouse, simulated touch, both languages, text and motion controls reviewed. IndexedDB stores progress and photos locally. |
+| 27.4 | Build, deploy, performance, QA evidence and repository checks are recorded here and in [deployment](DEPLOYMENT.md), [task history](DEVELOPMENT_LOG.md) and [checkpoint](CHECKPOINT.md). |
+
+## Functional verification
+
+The scenario numbers follow section 22.3 of the [project brief](MASTER_PROMPT.md). The activity suite runs the real game, using development-only coordinates to remove travel time. The other nine browser cases use production assets. All storage tests run in fresh browser profiles.
+
+| IDs | What was checked | Evidence |
+| --- | --- | --- |
+| 01, 02 | WebGL2 canvas, menu, new game, porch, skip tutorial | boot, pause, door |
+| 03, 04 | Walk, drag, pause, resume, porch light, open and close the door, autosave and reload the awarded seed | pause, door, player and interaction tests |
+| 05 | Reel a catch, persist fish and journal, cancel at the second spot, release once, reach all five species | activities and fishing tests |
+| 06 | Sow, water, sleep, harvest, duplicate actions, rain and growth of each of the six plants | activities and garden tests |
+| 07 | Cancel brewing, make coffee, validate all three drinks and inventory deltas, read, collect supplies, light campfire and sit | activities, brew and interaction tests |
+| 08 | Change colour, rotate, replace and remove, preview, check stock and slot, reopen saved placement | activities, progression, save and browser audit |
+| 09 | Rollover, freeze, repeatable schedule, five weather profiles, indoor and outdoor rain | time tests, photo and sound probe |
+| 10 | Check JPEG dimensions and pixel range, view, download, reload, delete and handle quota failure | photo and browser audit |
+| 11 | Import, export, corrupt input, cancelled and confirmed reset, restore cat, lamp, planting, fish and decor | save, activities, schema tests and browser audit |
+| 12, 13 | Resolution, mute and language retention, jetty, preview night, freeze, change weather, hide HUD, return to morning | settings and photo |
+| 14 | Portrait multitouch movement and look, rotate to landscape, pause and resume | settings, 390 × 844 and 844 × 390 |
+| 15 | No WebGL2, retry, disabled storage, memory session, context loss and restoration through reload | settings, save and browser audit |
+| 16, 17 | Static preview, subpath, published HTML, assets and gameplay | build and live checks above |
+
+### Data integrity
+
+The original validator required exactly the starter inventory keys. An earned item could make a valid save fail validation. A regression test reproduced this, then passed after switching to catalog validation with mandatory starter keys. New tests cover all item types, invalid extra counts and fishing record persistence. The 350 ms save delay also allowed a fast reload to discard an unlock. The revised queue batches within one input event. The door test polls the actual committed IndexedDB record before reloading and looking for the strawberry seed in the bag.
+
+The audit exercises two conflicting tabs, damaged primary data and a valid backup, simulated write quota errors, pointer lock and exit, a frozen pause clock, quality switching and three fresh starts with one canvas. Save management has a separate export for progress. Photos and settings remain local to the browser profile. Browser termination during an unfinished storage transaction can still lose the latest operation.
+
+## Visual review
+
+Reviewed the eight [runtime views](screenshots/views.jsonl) and the five interface captures on Windows. The visual baseline was committed in 64747e0. Its capture log records the previous HEAD e6faa17 because capture preceded the commit. Seed 727, Balanced, 1280 × 720 on 13 December 2026. The JSON lines contain the full camera vectors, time and conditions. The garden fixture sets wet ground and mature plants. The coffee fixture activates steam.
+
+| Scene | Inspection |
+| --- | --- |
+| [Porch at dawn](screenshots/porch.jpg) | Sightline to the jetty, mist, path and foreground grass |
+| [Sunset exterior](screenshots/exterior.jpg) | Roof and chimney silhouette, lamp contrast, wood edges |
+| [Rain indoors](screenshots/rain.jpg) | Window, fire, furniture, shelter and cat |
+| [Forest trail](screenshots/trail.jpg) | Signpost, foreground ferns, morning lighting |
+| [Lake](screenshots/lake.jpg) | Jetty, horizon and water reflection |
+| [Moon](screenshots/moon.jpg) | Moon, stars and porch lights against the hills |
+| [Coffee](screenshots/coffee.jpg) | Counter, grain, kettle, cup and window |
+| [Garden](screenshots/garden.jpg) | Six planted beds, colour variation and damp soil |
+
+[Title](screenshots/menu.jpg) · [Inventory](screenshots/inventory.jpg) · [Preferences](screenshots/settings.jpg) · [Touch portrait](screenshots/mobile.jpg) · [Photo mode](screenshots/photo.jpg)
+
+No severe clipping, obvious terrain cracks, rain through the roof or unreadable panels were observed in the reviewed views. Regenerate into a separate artifacts folder and compare visually. Time-varying vegetation, particles and GPU rasterization make exact pixel matches unsuitable.
+
+## Limits and incident history
+
+- Earlier software-WebGL CI runs timed out or were superseded. The current workflow exercises Chromium with SwiftShader in six shards and allows additional time on software rendering. Hardware performance figures come from the separate Windows GPU run.
+- Physical Android, iOS Safari, macOS Safari and mobile FPS are NOT VERIFIED. Touch gestures and rotation used Chromium emulation. Desktop WebKit on Windows covers a separate browser engine. Audio levels verify a signal and mute behaviour. Subjective playback across speakers and headphones remains unverified.
+- The benchmark was taken at the graphics milestone. The subsequent release includes interaction, save, pet and brewing changes. See the exact build and measurement conditions in PERFORMANCE.md.
+
+
+- No blocker, critical or major issue remains in the tested release flows. This finding applies to the tested browsers and scenarios.

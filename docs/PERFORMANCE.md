@@ -23,6 +23,10 @@ Each row covers 30 seconds after warm-up. Median, p95 and p99 are frame interval
 
 The largest sampled frame was the High interior at night. Both presets met the desktop frame pacing target here. The renderer uses instanced vegetation cells, distance tiers, a restricted shadow area and reduced-resolution reflections. Low caps the renderer at 30 FPS, renders at 67% scale, shortens draw distance and uses a sky reflection without a second camera pass. Menu and pause cap at 24 and 12 FPS. Hidden tabs skip simulation and rendering.
 
+## Resource checks for 3256404
+
+On the final code, a separate 800 × 480 development run cycled Low, High and Balanced three times at the lakeside camera, checking after 30 rendered frames per setting. All nine samples showed 54 geometries, 14 textures and one canvas. These counts describe the sampled view and cannot rule out leaks elsewhere. The production build has one JavaScript bundle, one stylesheet, an SVG icon, HTML and the Three.js notice. The sum of individually gzipped files was approximately 182 KiB.
+
 ## Method and limits
 
 Use the dev build to access the camera fixture. The script fixes seed 727, pose, time, weather and FOV. It discards the initial frames and a further 1.8 seconds, then measures intervals between completed JavaScript render submissions. Driver buffering, display cadence and browser scheduling affect these values. GPU execution time, memory in bytes, sustained thermal behaviour and native mobile performance remain unmeasured. The photo sample includes viewfinding and excludes JPEG encoding.
